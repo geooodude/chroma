@@ -1,0 +1,461 @@
+import { useEffect, useMemo, useState } from 'react'
+import gsap from 'gsap'
+import { audio } from '../audio/engine'
+import { biomes, specimens, type BiomeId } from '../data/journey'
+import { SpecimenCard } from '../specimens/SpecimenCard'
+import { ExperimentIndex } from './ExperimentIndex'
+import { GeoWord } from './GeoWord'
+import { TechStack } from './TechStack'
+import { MagneticDock } from './MagneticDock'
+import { TickRail } from './TickRail'
+import { prefersReducedMotion, signatureEase } from './descent'
+import { useSnapSections } from './useSnapSections'
+import { useReveal } from './useReveal'
+import { fieldMaterial } from './material'
+import { formatSeed, visitSeed } from '../organism/seed'
+
+type JourneyProps = {
+  entered: boolean
+  muted: boolean
+  onEnter: (withSound: boolean) => void
+  onToggleMute: () => void
+}
+
+function specimensFor(biome: BiomeId) {
+  return specimens.filter((specimen) => specimen.biome === biome)
+}
+
+export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps) {
+  const seed = useMemo(() => visitSeed(), [])
+  const [biome, setBiome] = useState<BiomeId>('intro')
+  const [gateMounted, setGateMounted] = useState(true)
+  const [textmode, setTextmode] = useState(false)
+  useEffect(() => {
+    fieldMaterial.entered = entered
+  }, [entered])
+  useEffect(() => {
+    fieldMaterial.textmode = textmode ? 1 : 0
+    document.body.classList.toggle('textmode-on', textmode)
+    audio.setTextmode(textmode)
+    // font swap changes layout: force finale/snap measurements to refresh
+    requestAnimationFrame(() => window.dispatchEvent(new Event('geo-remeasure')))
+  }, [textmode])
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key.toLowerCase() === 't' && entered) setTextmode((value) => !value)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [entered])
+  useSnapSections(entered)
+  useReveal(entered)
+
+  // geo collapse, scrubbed by scroll: the mini wordmark starts exactly over
+  // the hero geo and travels to the top-left as you descend; hero fades out
+  // under it so it reads as one object shrinking, not two swapping.
+  useEffect(() => {
+    if (!entered) return
+    const mini = document.querySelector<HTMLElement>('.geo-mini')
+    const hero = document.querySelector<HTMLElement>('.hero h1')
+    const role = document.querySelector<HTMLElement>('.hero-role')
+    const seedHud = document.querySelector<HTMLElement>('.hud-tl')
+    const wake = document.querySelector<HTMLElement>('.geo-wake')
+    const footerGeo = document.querySelector<HTMLElement>('.footer-geo')
+    const contact = document.querySelector<HTMLElement>('.panel.contact')
+    const footerCastro = document.querySelector<HTMLElement>('.footer-castro')
+    if (!mini || !hero) return
+    if (prefersReducedMotion()) {
+      mini.style.opacity = ''
+      return
+    }
+    let frame = 0
+    const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
+    const smooth = (a: number, b: number, v: number) => {
+      const t = clamp01((v - a) / (b - a))
+      return t * t * (3 - 2 * t)
+    }
+    const auraEl = document.querySelector<HTMLElement>('.geo-aura')
+    // measure once, not per frame: layout reads in the loop were the stutter
+    let m = { vh: 1, startX: 0, startY: 0, scaleStart: 5, scaleEnd: 5, contactTop: 0, targetX: 0, targetY: 0 }
+    const measure = () => {
+      const vh = window.innerHeight || 1
+      const heroBox = hero.getBoundingClientRect()
+      const miniFont = parseFloat(getComputedStyle(mini).fontSize)
+      const footerFont = footerGeo ? parseFloat(getComputedStyle(footerGeo).fontSize) : miniFont
+      const target = footerGeo?.getBoundingClientRect()
+      m = {
+        vh,
+        startX: heroBox.left,
+        startY: heroBox.top + window.scrollY,
+        scaleStart: parseFloat(getComputedStyle(hero).fontSize) / miniFont,
+        scaleEnd: footerFont / miniFont,
+        contactTop: contact?.offsetTop ?? 0,
+        targetX: target?.left ?? 0,
+        targetY: (target?.top ?? 0) + window.scrollY + 18,
+      }
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    window.addEventListener('geo-remeasure', measure)
+    document.fonts?.ready.then(measure).catch(() => {})
+    let lastY = -1
+    let measuredForFinale = false
+    const enteredAt = performance.now()
+    const tick = () => {
+      const sy = window.scrollY
+      if (sy !== lastY) {
+        lastY = sy
+        const t = clamp01(sy / m.vh)
+        const e = t * t * (3 - 2 * t)
+        const x = m.startX + (18 - m.startX) * e
+        const y = m.startY + (11 - m.startY) * e
+        const scale = m.scaleStart + (1 - m.scaleStart) * e
+        mini.style.transform = `translate3d(${x - 18}px, ${y - 11}px, 0) scale(${scale})`
+        mini.style.opacity = String(smooth(0.04, 0.3, t))
+        mini.style.pointerEvents = t > 0.5 ? 'auto' : 'none'
+        hero.style.opacity = String(1 - smooth(0, 0.28, t))
+        if (role && performance.now() - enteredAt > 4700) role.style.opacity = String(1 - smooth(0, 0.2, t))
+        if (seedHud && performance.now() - enteredAt > 4400) seedHud.style.opacity = String(1 - smooth(0.1, 0.45, t))
+
+        // finale, the hero collapse in reverse: empty slot + dim castro,
+        // geo descends from the corner into it, aura first
+        if (wake && footerGeo && contact) {
+          if (!measuredForFinale && sy > m.contactTop - m.vh * 1.5) {
+            measuredForFinale = true
+            measure()
+          }
+          if (sy < m.contactTop - m.vh * 2) measuredForFinale = false
+          const t2 = clamp01((sy - (m.contactTop - m.vh)) / m.vh)
+          // smootherstep over a padded range: zero velocity at both ends,
+          // so geo gathers out of the corner and settles without a pop
+          const u = clamp01((t2 - 0.06) / 0.88)
+          const e2 = u * u * u * (u * (u * 6 - 15) + 10)
+          const wakeOpacity = smooth(0.04, 0.4, t2) * 0.9
+          wake.style.opacity = String(wakeOpacity)
+          wake.style.pointerEvents = wakeOpacity > 0.4 ? 'auto' : 'none'
+          // at rest, hand off to the real footer geo: pixel-perfect alignment
+          // with castro by construction, crossfaded over the last frames
+          const landed = smooth(0.965, 1, t2)
+          footerGeo.style.opacity = String(landed)
+          if (footerCastro) {
+            footerCastro.style.opacity = t2 > 0.995 ? '1' : '0'
+          }
+          if (t2 > 0) {
+            const fx = 18 + (m.targetX - 18) * e2
+            const fy = 11 + (m.targetY - sy - 11) * e2 - Math.sin(Math.PI * t2) * 46
+            const fscale = Math.exp(Math.log(m.scaleEnd) * e2)
+            const tilt = -3 * Math.sin(Math.PI * t2)
+            mini.style.transform = `translate3d(${fx - 18}px, ${fy - 11}px, 0) rotate(${tilt}deg) scale(${fscale})`
+            mini.style.opacity = String(1 - landed)
+            mini.style.pointerEvents = t2 > 0.9 ? 'auto' : 'none'
+            if (auraEl) {
+              const aura = Math.sin(Math.PI * t2)
+              auraEl.style.opacity = String(aura * 0.45)
+              auraEl.style.transform = `translate3d(${fx - 90}px, ${fy - 70}px, 0) scale(${0.4 + fscale * 0.38})`
+            }
+          } else if (auraEl) {
+            auraEl.style.opacity = '0'
+          }
+        }
+      }
+      frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => {
+      window.removeEventListener('resize', measure)
+      window.removeEventListener('geo-remeasure', measure)
+      cancelAnimationFrame(frame)
+      mini.style.transform = ''
+      mini.style.opacity = ''
+      hero.style.opacity = ''
+      if (role) role.style.opacity = ''
+    }
+  }, [entered])
+
+  useEffect(() => {
+    if (!entered) return
+    // ripple fires the moment geo finishes filling (3.2s), not on click
+    window.setTimeout(() => window.dispatchEvent(new Event('geo-ripple')), 3200)
+    if (prefersReducedMotion()) return
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        defaults: { ease: signatureEase },
+        onComplete: () => setGateMounted(false),
+      })
+      tl.to('.gate', { opacity: 0, clipPath: 'inset(0 0 100% 0)', duration: 1.1 }, 0)
+      // hero geo fill + grow is CSS-driven; a GSAP opacity tween here flickered it
+      // subtitle waits for geo to fully materialize, then wipes up
+      tl.fromTo(
+        '.hero-role',
+        { y: 18, opacity: 0, clipPath: 'inset(100% 0 0 0)' },
+        { y: 0, opacity: 1, clipPath: 'inset(0% 0 0 0)', duration: 0.9 },
+        3.7,
+      )
+      // seed + specimen_00 spawn with the subtitle, right as geo finishes
+      tl.fromTo(
+        '.hud-tl',
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.6 },
+        3.7,
+      )
+      tl.fromTo(
+        '.hud-tr, .mute, .tick-rail, .textmode-toggle',
+        { opacity: 0, y: 10 },
+        { opacity: 1, y: 0, duration: 0.6, stagger: 0.08 },
+        4.1,
+      )
+      tl.fromTo('.dock', { opacity: 0 }, { opacity: 1, duration: 0.7 }, 4.4)
+    })
+
+    const failsafe = window.setTimeout(() => setGateMounted(false), 1500)
+    return () => {
+      window.clearTimeout(failsafe)
+      ctx.revert()
+    }
+  }, [entered])
+
+  useEffect(() => {
+    const sections = [...document.querySelectorAll<HTMLElement>('[data-biome]')]
+
+    const sync = () => {
+      let best = sections[0]
+      let bestDist = Number.POSITIVE_INFINITY
+      for (const section of sections) {
+        const dist = Math.abs(section.getBoundingClientRect().top)
+        if (dist < bestDist) {
+          best = section
+          bestDist = dist
+        }
+      }
+
+      const next = (best?.dataset.biome ?? 'intro') as BiomeId
+      if (!entered && window.scrollY > 4) window.scrollTo(0, 0)
+      setBiome(next)
+      if (entered) audio.chime(next)
+      document.title = next === 'intro' ? 'geo' : `geo — ${next}`
+      if (entered && window.location.hash !== `#${next}`) {
+        history.replaceState(null, '', `#${next}`)
+      }
+    }
+
+    sync()
+    window.addEventListener('scroll', sync, { passive: true })
+    window.addEventListener('resize', sync)
+    window.addEventListener('hashchange', sync)
+    return () => {
+      window.removeEventListener('scroll', sync)
+      window.removeEventListener('resize', sync)
+      window.removeEventListener('hashchange', sync)
+    }
+  }, [entered])
+
+  useEffect(() => {
+    document.body.style.overflow = entered ? '' : 'hidden'
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [entered])
+
+  useEffect(() => {
+    if (!entered) return
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'm' && event.key !== 'M') return
+      const tag = (event.target as HTMLElement | null)?.tagName
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return
+      onToggleMute()
+    }
+    const onHover = (event: PointerEvent) => {
+      if (!(event.target instanceof Element)) return
+      const node = event.target.closest('.specimen, .dock a')
+      if (!node) return
+      const related = event.relatedTarget as Node | null
+      if (related && node.contains(related)) return
+      audio.hover()
+    }
+    const onCommit = (event: Event) => {
+      if (!(event.target instanceof Element)) return
+      const node = event.target.closest('button, .dock a, .specimen')
+      if (node) audio.thock()
+    }
+    window.addEventListener('keydown', onKey)
+    document.addEventListener('pointerenter', onHover, true)
+    document.addEventListener('click', onCommit)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerenter', onHover, true)
+      document.removeEventListener('click', onCommit)
+    }
+  }, [entered, onToggleMute])
+
+  return (
+    <>
+      {gateMounted && biome === 'intro' && !(entered && prefersReducedMotion()) && (
+        <div className={entered ? 'gate leaving' : 'gate'}>
+          <div className="gate-actions">
+            <button
+              type="button"
+              className="primary"
+              onClick={() => {
+                void onEnter(true)
+              }}
+            >
+              enter with sound
+            </button>
+            <button
+              type="button"
+              className="quiet"
+              onClick={() => {
+                void onEnter(false)
+              }}
+            >
+              enter silent
+            </button>
+          </div>
+        </div>
+      )}
+
+      <span className={biome === 'intro' ? 'top-blur' : 'top-blur on'} aria-hidden="true" />
+      <button type="button" className="geo-wake" aria-label="back to intro" onClick={() => window.dispatchEvent(new Event('geo-home'))}>geo</button>
+      <span className="geo-aura" aria-hidden="true" />
+      <button
+        type="button"
+        className="geo-mini"
+        aria-label="back to intro"
+        onClick={() => window.dispatchEvent(new Event('geo-home'))}
+      >
+        geo
+      </button>
+      <header className="hud hud-tl">
+        {biome === 'intro' && (
+          <>
+            <span>
+              seed <b>{formatSeed(seed)}</b>
+            </span>
+            <span>specimen_00</span>
+          </>
+        )}
+      </header>
+
+      <header className="hud hud-tr">
+        <span>
+          x <b id="readout-x">0000</b>
+        </span>
+        <span>
+          y <b id="readout-y">0000</b>
+        </span>
+      </header>
+
+      <main>
+        <section className="panel hero" id="intro" data-biome="intro">
+          <GeoWord active={entered} />
+          <p className="hero-role">front end design engineer</p>
+        </section>
+
+        <section className="panel" id="work" data-biome="work">
+          <h2>highlights</h2>
+          <div className="stats" aria-label="impact">
+            <div className="stat">
+              <strong>$<span className="count" data-count="13">0</span><em>M</em>+</strong>
+              <span>a year back to families — worth rises</span>
+            </div>
+            <div className="stat">
+              <strong><span className="count" data-count="12">0</span><em>×</em></strong>
+              <span>faster releases, 3 days to 0.25 — amazon</span>
+            </div>
+            <div className="stat">
+              <strong><span className="count" data-count="4">0</span> <em>countries</em></strong>
+              <span>2 continents, sagemaker studio launch — amazon</span>
+            </div>
+            <div className="stat">
+              <strong><span className="count" data-count="14">0</span> <em>teams</em></strong>
+              <span>partner teams on my on-call rotation — amazon</span>
+            </div>
+          </div>
+          <TechStack />
+          <div className="logos" aria-label="previously with">
+            <a className="logo logo-amazon" href="#specimen_04" aria-label="amazon">
+              amazon
+              <svg viewBox="0 0 60 14" aria-hidden="true"><path d="M3 3 C 20 13, 42 13, 55 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /><path d="M50 1 L57 3 L53 9" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </a>
+            <a className="logo logo-microsoft" href="#specimen_05" aria-label="microsoft">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8.4" height="8.4" fill="currentColor" /><rect x="10.6" y="1" width="8.4" height="8.4" fill="currentColor" opacity="0.72" /><rect x="1" y="10.6" width="8.4" height="8.4" fill="currentColor" opacity="0.72" /><rect x="10.6" y="10.6" width="8.4" height="8.4" fill="currentColor" opacity="0.45" /></svg>
+              microsoft
+            </a>
+            <a className="logo" href="#specimen_03">worth rises</a>
+            <a className="logo" href="#specimen_06">wyzant</a>
+          </div>
+        </section>
+
+        <section className="panel about" id="about" data-biome="about">
+          <h2>about</h2>
+          <p className="lede">
+            specimen_00, the fractal organism known as geo, is a passionate architect of the future. it is only at the cutting edge that you will find him. geo is a design engineer. front-end by training, interfaces that behave like matter by appetite. seattle raised, new york seasoned. currently freelance and tutoring.
+          </p>
+        </section>
+
+        <section className="panel" id="credentials" data-biome="credentials">
+          <h2>credentials</h2>
+          <div className="specimens specimens-pair">
+            {specimensFor('credentials').map((specimen) => (
+              <SpecimenCard key={specimen.id} specimen={specimen} />
+            ))}
+          </div>
+        </section>
+
+        <section className="panel" id="experiments" data-biome="experiments">
+          <h2>experiments</h2>
+          <ExperimentIndex />
+        </section>
+
+
+        <section className={biome === 'contact' ? 'panel contact active' : 'panel contact'} id="contact" data-biome="contact">
+          <h2 className="footer-name"><span className="footer-geo">geo</span> <span className="footer-castro">castro</span></h2>
+          <p className="cta-sub">lets build something alive.</p>
+          <a className="cta-button" href="mailto:geovanicas38@gmail.com?subject=lets%20build%20something%20alive">
+            start a conversation
+          </a>
+          <div className="socials">
+            <a href="https://github.com/geooodude" target="_blank" rel="noreferrer" aria-label="github">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.55v-2.15c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.75 2.69 1.25 3.35.95.1-.74.4-1.25.72-1.53-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 1.28.41.36.78 1.06 0 2.15v3.18c0 .31.21.67.8.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/in/geovani-castro/" target="_blank" rel="noreferrer" aria-label="linkedin">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13ZM7.12 20.45H3.56V9h3.56v11.45Z"/></svg>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      {entered && (
+        <button
+          type="button"
+          className="textmode-toggle"
+          aria-pressed={textmode}
+          onClick={() => setTextmode((value) => !value)}
+        >
+          {textmode ? 'textmode on' : 'textmode off'}
+        </button>
+      )}
+      {entered && (
+        <button
+          type="button"
+          className="mute"
+          aria-pressed={muted}
+          onClick={onToggleMute}
+        >
+          {muted ? 'sound off' : 'sound on'}
+        </button>
+      )}
+
+      <TickRail />
+
+      <MagneticDock label="sections">
+        {biomes.filter((item) => item.id !== 'intro').map((item) => (
+          <a key={item.id} href={`#${item.id}`} className={biome === item.id ? 'on' : undefined}>
+            {item.label}
+          </a>
+        ))}
+      </MagneticDock>
+    </>
+  )
+}
