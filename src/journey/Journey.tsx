@@ -49,6 +49,31 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [entered])
+  // nav sheen: plays on load, then only after long inactivity
+  useEffect(() => {
+    if (!entered) return
+    let timer = 0
+    const arm = () => {
+      window.clearTimeout(timer)
+      document.body.classList.remove('nav-idle')
+      timer = window.setTimeout(() => document.body.classList.add('nav-idle'), 20000)
+    }
+    arm()
+    window.addEventListener('pointermove', arm, { passive: true })
+    window.addEventListener('wheel', arm, { passive: true })
+    window.addEventListener('keydown', arm)
+    return () => {
+      window.clearTimeout(timer)
+      window.removeEventListener('pointermove', arm)
+      window.removeEventListener('wheel', arm)
+      window.removeEventListener('keydown', arm)
+    }
+  }, [entered])
+  useEffect(() => {
+    if (biome !== 'contact') return
+    const id = window.setTimeout(() => document.body.classList.add('cta-loaded'), 4200)
+    return () => window.clearTimeout(id)
+  }, [biome])
   useSnapSections(entered)
   useReveal(entered)
 
@@ -128,23 +153,32 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
     measure()
     window.addEventListener('resize', measure)
     window.addEventListener('geo-remeasure', measure)
+    window.setTimeout(measure, 4800)
     document.fonts?.ready.then(measure).catch(() => {})
     let lastY = -1
+    let lastMeasure = 0
     let measuredForFinale = false
     const enteredAt = performance.now()
     const tick = () => {
       const sy = window.scrollY
-      if (sy !== lastY) {
+      if ((sy < m.vh * 1.2 || (sy > m.contactTop - m.vh * 1.5 && sy < m.contactTop - m.vh * 0.25)) && performance.now() - lastMeasure > 600) {
+        lastMeasure = performance.now()
+        measure()
+      }
+      if (sy !== lastY || true) {
         lastY = sy
         const t = clamp01(sy / m.vh)
         const e = t * t * (3 - 2 * t)
-        const x = m.startX + (18 - m.startX) * e
-        const y = m.startY + (11 - m.startY) * e
+        const x = m.startX + (34 - m.startX) * e
+        const heroViewY = m.startY - sy
+        const y = heroViewY + (13 - heroViewY) * e
         const scale = m.scaleStart + (1 - m.scaleStart) * e
-        mini.style.transform = `translate3d(${x - 18}px, ${y - 11}px, 0) scale(${scale})`
-        mini.style.opacity = String(smooth(0.04, 0.3, t))
+        mini.style.transform = `translate3d(${x - 34}px, ${y - 13}px, 0) scale(${scale})`
+        mini.style.opacity = String(smooth(0.03, 0.1, t))
+        mini.style.color = `rgba(255,255,255,${(1 - smooth(0.02, 0.2, e)).toFixed(3)})`
+        mini.style.webkitTextStrokeColor = `rgba(244,246,248,${(0.9 - 0.75 * (1 - smooth(0.02, 0.2, e))).toFixed(3)})`
         mini.style.pointerEvents = t > 0.5 ? 'auto' : 'none'
-        hero.style.opacity = String(1 - smooth(0, 0.28, t))
+        hero.style.opacity = String(1 - smooth(0, 0.06, t))
         if (role && performance.now() - enteredAt > 4700) role.style.opacity = String(1 - smooth(0, 0.2, t))
         if (seedHud && performance.now() - enteredAt > 4400) seedHud.style.opacity = String(1 - smooth(0.1, 0.45, t))
 
@@ -173,11 +207,11 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
             footerCastro.style.opacity = t2 > 0.995 ? '1' : '0'
           }
           if (t2 > 0) {
-            const fx = 18 + (m.targetX - 18) * e2
-            const fy = 11 + (m.targetY - sy - 11) * e2 - Math.sin(Math.PI * t2) * 46
+            const fx = 34 + (m.targetX - 34) * e2
+            const fy = 13 + (m.targetY - sy - 13) * e2 - Math.sin(Math.PI * t2) * 46
             const fscale = Math.exp(Math.log(m.scaleEnd) * e2)
             const tilt = -3 * Math.sin(Math.PI * t2)
-            mini.style.transform = `translate3d(${fx - 18}px, ${fy - 11}px, 0) rotate(${tilt}deg) scale(${fscale})`
+            mini.style.transform = `translate3d(${fx - 34}px, ${fy - 13}px, 0) rotate(${tilt}deg) scale(${fscale})`
             mini.style.opacity = String(1 - landed)
             mini.style.pointerEvents = t2 > 0.9 ? 'auto' : 'none'
             if (auraEl) {
@@ -491,7 +525,19 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           aria-pressed={textmode}
           onClick={() => setTextmode((value) => !value)}
         >
-          {textmode ? 'textmode on' : 'textmode off'}
+          {textmode ? 'restore' : (
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+              <g fill="currentColor">
+                <path d="M12 1.2 13.4 5h-2.8zM12 22.8 10.6 19h2.8zM1.2 12 5 10.6v2.8zM22.8 12 19 13.4v-2.8zM4.4 4.4l3.4 1.7-2 2zM19.6 19.6l-3.4-1.7 2-2zM19.6 4.4l-1.7 3.4-2-2zM4.4 19.6l1.7-3.4 2 2z"/>
+                <circle cx="12" cy="12" r="6.4"/>
+              </g>
+              <g fill="#101218">
+                <circle cx="9.8" cy="10.2" r="1.5"/>
+                <circle cx="14.6" cy="13.8" r="1.1"/>
+                <circle cx="13.2" cy="9" r="0.7"/>
+              </g>
+            </svg>
+          )}
         </button>
       )}
       {entered && (
@@ -501,7 +547,11 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           aria-pressed={muted}
           onClick={onToggleMute}
         >
-          {muted ? 'sound off' : 'sound on'}
+          {muted ? (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+          ) : (
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+          )}
         </button>
       )}
 

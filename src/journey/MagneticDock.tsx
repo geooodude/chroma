@@ -11,6 +11,19 @@ export function MagneticDock({ children, label }: MagneticDockProps) {
   useEffect(() => {
     const node = root.current
     if (!node) return
+    const centerActive = () => {
+      const active = node.querySelector<HTMLElement>('a.on')
+      if (active) node.scrollTo({ left: active.offsetLeft - node.clientWidth / 2 + active.clientWidth / 2, behavior: 'smooth' })
+    }
+    const observer = new MutationObserver(centerActive)
+    observer.observe(node, { subtree: true, attributes: true, attributeFilter: ['class'] })
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const node = root.current
+    if (!node) return
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
     const hover = window.matchMedia('(hover: hover)')
     if (motion.matches || !hover.matches) return
