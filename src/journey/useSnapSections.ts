@@ -61,6 +61,10 @@ export function useSnapSections(enabled: boolean) {
     let lastStepAt = 0
     let landingLockUntil = 0
     let touchY = 0
+    let touchX = 0
+    let touchLastY = 0
+    let touchInDock = false
+    let touchMoved = 0
 
     const tops = () => {
       const max = maxScroll()
@@ -237,17 +241,50 @@ export function useSnapSections(enabled: boolean) {
 
     const onTouchStart = (event: TouchEvent) => {
       touchY = event.touches[0]?.clientY ?? 0
+      touchX = event.touches[0]?.clientX ?? 0
+      touchLastY = touchY
+      touchMoved = 0
+      touchInDock = !!(event.target as HTMLElement | null)?.closest('.dock')
     }
 
     const onTouchMove = (event: TouchEvent) => {
+      if (touchInDock) return
+      const currentY = event.touches[0]?.clientY ?? touchLastY
+      const currentX = event.touches[0]?.clientX ?? touchX
+      if (Math.abs(currentX - touchX) > Math.abs(currentY - touchY) + 12) return
       event.preventDefault()
+      const delta = touchLastY - currentY
+      touchLastY = currentY
+      touchMoved += Math.abs(delta)
+      if (animating) return
+      if (intraScroll(delta)) return
+      const { start, end } = sectionRange(index)
+      const vh = window.innerHeight
+      const next = Math.min(Math.max(window.scrollY + delta, start - vh * 0.45), end + vh * 0.45)
+      y = next
+      target = next
+      window.scrollTo(0, next)
+      writeMaterial(next)
     }
 
     const onTouchEnd = (event: TouchEvent) => {
+      if (touchInDock) return
       const endY = event.changedTouches[0]?.clientY ?? touchY
       const delta = touchY - endY
-      if (Math.abs(delta) < 48) return
-      if (intraScroll(delta * 1.6)) return
+      const { start, end } = sectionRange(index)
+      const sy = window.scrollY
+      if (sy > end + 56) { audio.tick(delta); goBy(1); return }
+      if (sy < start - 56) { audio.tick(delta); goBy(-1); return }
+      if (sy < start || sy > end) {
+        target = Math.min(Math.max(sy, start), end)
+        y = sy
+        v = 0
+        animating = true
+        last = performance.now()
+        if (!frame) frame = requestAnimationFrame(tick)
+        return
+      }
+      if (Math.abs(delta) < 48 || touchMoved < 48) return
       if (animating) return
       audio.tick(delta)
       goBy(delta > 0 ? 1 : -1)

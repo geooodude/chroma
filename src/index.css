@@ -1954,3 +1954,6 @@ body.textmode-on .contact a.cta-button { padding-inline: 2.2rem; }
   .textmode-toggle { left: 2.1rem; }
   .mute { right: 2.1rem; }
 }
+.dock { touch-action: pan-x; }
+body { overscroll-behavior-y: none; }
+.hud-tr { top: 1.58rem; }

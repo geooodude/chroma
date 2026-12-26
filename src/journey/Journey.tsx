@@ -191,7 +191,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           }
           if (sy < m.contactTop - m.vh * 2) measuredForFinale = false
           const endY = Math.min(m.contactTop, document.documentElement.scrollHeight - m.vh)
-          const t2 = clamp01((sy - (endY - m.vh)) / m.vh)
+          const t2 = clamp01((sy - (endY - m.vh * 0.72)) / (m.vh * 0.72))
           // smootherstep over a padded range: zero velocity at both ends,
           // so geo gathers out of the corner and settles without a pop
           const u = clamp01((t2 - 0.06) / 0.88)
