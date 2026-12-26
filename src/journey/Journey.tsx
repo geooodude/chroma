@@ -52,6 +52,35 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
   useSnapSections(entered)
   useReveal(entered)
 
+  // section titles bend toward the cursor in 3d
+  useEffect(() => {
+    if (!entered || prefersReducedMotion()) return
+    const titles = Array.from(document.querySelectorAll<HTMLElement>('.panel h2'))
+    const cleanups = titles.map((el) => {
+      const move = (e: PointerEvent) => {
+        const r = el.getBoundingClientRect()
+        const px = (e.clientX - r.left) / r.width - 0.5
+        const py = (e.clientY - r.top) / r.height - 0.5
+        el.style.setProperty('--tilt-x', `${(-py * 3.5).toFixed(2)}deg`)
+        el.style.setProperty('--tilt-y', `${(px * 4.5).toFixed(2)}deg`)
+        el.style.setProperty('--skew', `${(px * -2.2).toFixed(2)}deg`)
+        el.style.setProperty('--sheen-x', `${((px + 0.5) * 100).toFixed(1)}%`)
+      }
+      const leave = () => {
+        el.style.setProperty('--tilt-x', '0deg')
+        el.style.setProperty('--tilt-y', '0deg')
+        el.style.setProperty('--skew', '0deg')
+      }
+      el.addEventListener('pointermove', move)
+      el.addEventListener('pointerleave', leave)
+      return () => {
+        el.removeEventListener('pointermove', move)
+        el.removeEventListener('pointerleave', leave)
+      }
+    })
+    return () => cleanups.forEach((fn) => fn())
+  }, [entered])
+
   // geo collapse, scrubbed by scroll: the mini wordmark starts exactly over
   // the hero geo and travels to the top-left as you descend; hero fades out
   // under it so it reads as one object shrinking, not two swapping.
@@ -378,7 +407,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
       <main>
         <section className="panel hero" id="intro" data-biome="intro">
           <GeoWord active={entered} />
-          <p className="hero-role">front end design engineer</p>
+          <p className="hero-role"><span className="hero-role-inner">front end design engineer</span></p>
         </section>
 
         <section className="panel" id="work" data-biome="work">

@@ -86,7 +86,7 @@ export function useReveal(entered: boolean) {
         tl.fromTo(
           targets,
           { y: 22, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55, stagger: step.stagger, immediateRender: true },
+          { y: 0, opacity: 1, duration: 0.55, stagger: step.stagger, immediateRender: true, clearProps: 'transform' },
           cursor,
         )
         cursor += 0.55 + step.stagger * Math.max(0, targets.length - 1)
