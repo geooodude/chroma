@@ -13,7 +13,6 @@ const choreography: Record<string, { selector: string; delay: number; stagger: n
   ],
   credentials: [
     { selector: 'h2', delay: 0, stagger: 0 },
-    { selector: '.specimen', delay: 0.3, stagger: 0.14 },
   ],
   experiments: [
     { selector: 'h2', delay: 0, stagger: 0 },

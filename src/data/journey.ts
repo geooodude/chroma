@@ -48,7 +48,7 @@ export const specimens: Specimen[] = [
     slots: ['React', 'TypeScript', 'Vite', 'WebCrypto'],
   },
   {
-    id: 'specimen_02',
+    id: 'escape-fractals',
     biome: 'experiments',
     name: 'escape fractals',
     year: 'prototype',
@@ -56,7 +56,7 @@ export const specimens: Specimen[] = [
     slots: ['WebGL', 'GLSL', 'textmode.js'],
   },
   {
-    id: 'specimen_03',
+    id: 'specimen_02',
     biome: 'credentials',
     name: 'worth rises',
     year: '2026',
@@ -64,7 +64,7 @@ export const specimens: Specimen[] = [
     slots: ['React', 'TypeScript'],
   },
   {
-    id: 'specimen_04',
+    id: 'specimen_03',
     biome: 'credentials',
     name: 'amazon',
     year: '2022–2024',
@@ -72,7 +72,7 @@ export const specimens: Specimen[] = [
     slots: ['React', 'TypeScript', 'GraphQL', 'AWS'],
   },
   {
-    id: 'specimen_05',
+    id: 'specimen_04',
     biome: 'credentials',
     name: 'microsoft',
     year: '2020',
@@ -80,7 +80,7 @@ export const specimens: Specimen[] = [
     slots: ['React', 'Redux'],
   },
   {
-    id: 'specimen_06',
+    id: 'specimen_05',
     biome: 'credentials',
     name: 'tutoring',
     year: '2021–now',
@@ -95,7 +95,7 @@ export const experiments: Experiment[] = [
   { name: 'textmode decay', href: '#experiments' },
   { name: 'reaction diffusion skin', href: '#experiments' },
   { name: 'salvo', href: '#specimen_01' },
-  { name: 'worth rises', href: '#specimen_03' },
-  { name: 'sagemaker studio', href: '#specimen_04' },
-  { name: 'digital literacy lessons', href: '#specimen_05' },
+  { name: 'worth rises', href: '#specimen_02' },
+  { name: 'sagemaker studio', href: '#specimen_03' },
+  { name: 'digital literacy lessons', href: '#specimen_04' },
 ]

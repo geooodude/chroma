@@ -466,16 +466,16 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           </div>
           <TechStack />
           <div className="logos" aria-label="previously with">
-            <a className="logo logo-amazon" href="#specimen_04" aria-label="amazon">
+            <a className="logo logo-amazon" href="#specimen_03" aria-label="amazon">
               amazon
               <svg viewBox="0 0 60 14" aria-hidden="true"><path d="M3 3 C 20 13, 42 13, 55 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /><path d="M50 1 L57 3 L53 9" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </a>
-            <a className="logo logo-microsoft" href="#specimen_05" aria-label="microsoft">
+            <a className="logo logo-microsoft" href="#specimen_04" aria-label="microsoft">
               <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="1" y="1" width="8.4" height="8.4" fill="currentColor" /><rect x="10.6" y="1" width="8.4" height="8.4" fill="currentColor" opacity="0.72" /><rect x="1" y="10.6" width="8.4" height="8.4" fill="currentColor" opacity="0.72" /><rect x="10.6" y="10.6" width="8.4" height="8.4" fill="currentColor" opacity="0.45" /></svg>
               microsoft
             </a>
-            <a className="logo" href="#specimen_03">worth rises</a>
-            <a className="logo" href="#specimen_06">wyzant</a>
+            <a className="logo" href="#specimen_02">worth rises</a>
+            <a className="logo" href="#specimen_05">wyzant</a>
           </div>
         </section>
 

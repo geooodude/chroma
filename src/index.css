@@ -2323,3 +2323,41 @@ body:not(.textmode-on) .dock, body:not(.textmode-on) .dock a, body:not(.textmode
   transition: background-color 3.5s ease, color 3.5s ease, border-color 3.5s ease, border-radius 3.5s ease, box-shadow 3.5s ease;
 }
 @media (max-width: 900px) { .dock { padding-left: 3.6rem; } }
+section h2 { padding-right: 0.14em; overflow: visible; }
+.credentials .specimen { opacity: 0; transition: opacity 0.8s ease; }
+.credentials.in-view .specimen { opacity: 1; }
+.credentials.in-view .specimen:nth-child(2) { transition-delay: 0.12s; }
+.credentials.in-view .specimen:nth-child(3) { transition-delay: 0.24s; }
+.credentials.in-view .specimen:nth-child(4) { transition-delay: 0.36s; }
+.credentials.in-view .specimen:nth-child(5) { transition-delay: 0.48s; }
+.credentials .specimen {
+  transform: scale(0.985);
+  filter: blur(6px);
+  transition: opacity 0.8s ease, transform 0.8s ease, filter 0.8s ease;
+}
+.credentials.in-view .specimen { transform: none; filter: none; }
+.dock a { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, border-radius 0.35s ease, box-shadow 0.35s ease !important; }
+@media (min-width: 901px) {
+  .credentials.in-view .specimen:nth-child(even) { transform: translateY(clamp(0px, 3vh, 28px)); }
+  .credentials .specimen:nth-child(even) { transform: translateY(clamp(0px, 3vh, 28px)) scale(0.985); }
+}
+body.nav-idle .dock::before { animation: dock-sheen 7s ease-in-out 3; }
+body.nav-idle .dock::before { animation: none; }
+body.textmode-on .dock a.on {
+  background: #7dff9a;
+  color: #06130a;
+  box-shadow: 0 0 18px rgb(125 255 154 / 0.35);
+}
+body.textmode-on .cta-button {
+  background: linear-gradient(180deg, #2e7d4f, #1c5c39 55%, #14452b) !important;
+  color: #d9ffe4 !important;
+  border-color: rgb(125 255 154 / 0.55) !important;
+  box-shadow: 0 0 24px rgb(125 255 154 / 0.25) !important;
+}
+/* textmode CTA: toned moss-green, same saturation/value family as #574b7d violet */
+body.textmode-on .cta-button {
+  background: linear-gradient(180deg, #5c7a52, #47603f 55%, #36492f) !important;
+  color: #e6ecd9 !important;
+  border-color: rgb(150 175 135 / 0.5) !important;
+  box-shadow: 0 0 24px rgb(110 140 95 / 0.25) !important;
+}
