@@ -65,6 +65,7 @@ export function useSnapSections(enabled: boolean) {
     let touchLastY = 0
     let touchInDock = false
     let touchMoved = 0
+    const coarse = window.matchMedia('(pointer: coarse)').matches
 
     const tops = () => {
       const max = maxScroll()
@@ -179,8 +180,8 @@ export function useSnapSections(enabled: boolean) {
       const next = Math.min(Math.max(i, 0), list.length - 1)
       if (next === index && !animating) return
       const finale = next === list.length - 1 || index === list.length - 1
-      stiffness = finale ? 80 : 150
-      damping = finale ? 17 : 22
+      stiffness = finale ? 80 : coarse ? 118 : 150
+      damping = finale ? 17 : coarse ? 20 : 22
       index = next
       target = landBottom ? sectionRange(index).end : (list[index] ?? 0)
       if (reduced()) {
@@ -257,7 +258,19 @@ export function useSnapSections(enabled: boolean) {
       touchLastY = currentY
       touchMoved += Math.abs(delta)
       if (animating) return
-      intraScroll(delta)
+      if (!intraScroll(delta) && coarse) {
+        // live 1:1-ish drag preview with resistance so the page
+        // follows the finger instead of sitting dead until release
+        const { start, end } = sectionRange(index)
+        const total = touchY - currentY
+        const base = total > 0 ? end : start
+        const preview = base + total * 0.38
+        const clamped = Math.min(Math.max(preview, 0), maxScroll())
+        y = clamped
+        target = clamped
+        window.scrollTo(0, clamped)
+        writeMaterial(clamped)
+      }
     }
 
     const onTouchEnd = (event: TouchEvent) => {
@@ -266,10 +279,21 @@ export function useSnapSections(enabled: boolean) {
       const delta = touchY - endY
       const { start, end } = sectionRange(index)
       const sy = window.scrollY
-      if (Math.abs(delta) < 48 || touchMoved < 48) return
       if (animating) return
       const atEdge = delta > 0 ? sy >= end - 2 : sy <= start + 2
-      if (!atEdge) return
+      if (Math.abs(delta) < 36 || touchMoved < 36 || !atEdge) {
+        if (coarse && Math.abs(window.scrollY - (delta > 0 ? end : start)) > 2) {
+          target = delta > 0 ? end : start
+          y = window.scrollY
+          v = 0
+          stiffness = 170
+          damping = 24
+          animating = true
+          last = performance.now()
+          if (!frame) frame = requestAnimationFrame(tick)
+        }
+        return
+      }
       audio.tick(delta)
       goBy(delta > 0 ? 1 : -1)
     }
@@ -311,9 +335,12 @@ export function useSnapSections(enabled: boolean) {
     let viewH = window.innerHeight
     const onResize = () => {
       if (window.innerWidth === viewW && window.innerHeight === viewH) return
+      const widthChanged = window.innerWidth !== viewW
       viewW = window.innerWidth
       viewH = window.innerHeight
-      if (!animating) jump(index)
+      // mobile URL bar show/hide changes height only — jumping then
+      // yanks the page mid-scroll
+      if (!animating && widthChanged) jump(index)
     }
 
     const onMotionChange = () => jump(index)

@@ -441,7 +441,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
       <main>
         <section className="panel hero" id="intro" data-biome="intro">
           <GeoWord active={entered} />
-          <p className="hero-role"><span className="hero-role-inner">front end design engineer</span></p>
+          <p className="hero-role"><span className="hero-role-inner">design engineer</span></p>
         </section>
 
         <section className="panel" id="work" data-biome="work">
@@ -482,9 +482,9 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
         <section className="panel about" id="about" data-biome="about">
           <h2>about</h2>
           <div className="plaque">
-            <p className="plaque-quote">it is only at the cutting edge that you will find him.</p>
+            <p className="plaque-quote">interfaces that behave like living matter.</p>
             <p className="lede">
-              specimen_00, the fractal organism known as geo, is a passionate architect of the future. geo is a design engineer. front-end by training, interfaces that behave like matter by appetite.
+              specimen_00, the fractal organism known to many as geo. a passionate architect of the future, i am ever evolving. as a design engineer, i am most often found at the bleeding edge of the industry. my love for front end and design draws me to interfaces that behave like living matter.
             </p>
             <dl className="plaque-rows">
               <div><dt>origin</dt><dd>seattle</dd></div>
@@ -535,17 +535,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           onClick={() => setTextmode((value) => !value)}
         >
           {textmode ? 'restore' : (
-            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
-              <g fill="currentColor">
-                <path d="M12 1.2 13.4 5h-2.8zM12 22.8 10.6 19h2.8zM1.2 12 5 10.6v2.8zM22.8 12 19 13.4v-2.8zM4.4 4.4l3.4 1.7-2 2zM19.6 19.6l-3.4-1.7 2-2zM19.6 4.4l-1.7 3.4-2-2zM4.4 19.6l1.7-3.4 2 2z"/>
-                <circle cx="12" cy="12" r="6.4"/>
-              </g>
-              <g fill="#101218">
-                <circle cx="9.8" cy="10.2" r="1.5"/>
-                <circle cx="14.6" cy="13.8" r="1.1"/>
-                <circle cx="13.2" cy="9" r="0.7"/>
-              </g>
-            </svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="8 6 3 12 8 18"/><polyline points="16 6 21 12 16 18"/><line x1="13.5" y1="4" x2="10.5" y2="20"/></svg>
           )}
         </button>
       )}
