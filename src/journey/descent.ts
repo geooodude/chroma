@@ -14,6 +14,7 @@ export type MaterialStop = {
   warp: number
   tint: [number, number, number]
   flow: number
+  invert?: number
   camera: Camera
 }
 
@@ -22,6 +23,7 @@ export type MaterialSample = {
   warp: number
   tint: [number, number, number]
   flow: number
+  invert: number
   zoom: number
   camX: number
   camY: number
@@ -34,6 +36,7 @@ export type SectionMetric = {
   warp: number
   tint: [number, number, number]
   flow: number
+  invert?: number
   camera: Camera
 }
 
@@ -56,6 +59,7 @@ function sampleStop(stop: MaterialStop): MaterialSample {
     warp: stop.warp,
     tint: stop.tint,
     flow: stop.flow,
+    invert: stop.invert ?? 0,
     zoom: stop.camera.zoom,
     camX: stop.camera.x,
     camY: stop.camera.y,
@@ -99,6 +103,7 @@ export function collectMaterialStops(sections: SectionMetric[], viewport: number
       warp: section.warp,
       tint: section.tint,
       flow: section.flow,
+      invert: section.invert ?? 0,
       camera: section.camera,
     }
   })
@@ -106,7 +111,7 @@ export function collectMaterialStops(sections: SectionMetric[], viewport: number
 
 export function materialAtScroll(stops: MaterialStop[], scrollY: number): MaterialSample {
   if (stops.length === 0) {
-    return { chrome: 0.82, warp: 0.5, tint: [0.92, 0.95, 1.05], flow: 1, zoom: 1, camX: 0, camY: 0 }
+    return { chrome: 0.82, warp: 0.5, tint: [0.92, 0.95, 1.05], flow: 1, invert: 0, zoom: 1, camX: 0, camY: 0 }
   }
   if (scrollY <= stops[0].top) return sampleStop(stops[0])
 
@@ -128,6 +133,7 @@ export function materialAtScroll(stops: MaterialStop[], scrollY: number): Materi
         mix(stop.tint[2], next.tint[2], t),
       ],
       flow: mix(stop.flow, next.flow, t),
+      invert: mix(stop.invert ?? 0, next.invert ?? 0, t),
       zoom: camera.zoom,
       camX: camera.x,
       camY: camera.y,

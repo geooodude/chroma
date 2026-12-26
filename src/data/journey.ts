@@ -27,10 +27,11 @@ export const biomes: {
   warp: number
   tint: [number, number, number]
   flow: number
+  invert?: number
   camera: { zoom: number; x: number; y: number }
 }[] = [
   { id: 'intro', label: 'intro', chrome: 0.82, warp: 0.5, tint: [0.92, 0.95, 1.05], flow: 1, camera: { zoom: 1, x: 0, y: 0 } },
-  { id: 'work', label: 'highlights', chrome: 0.68, warp: 0.95, tint: [1.22, 1.04, 0.78], flow: 1.35, camera: { zoom: 1.38, x: 0.46, y: -0.28 } },
+  { id: 'work', label: 'highlights', chrome: 0.78, warp: 0.8, tint: [0.96, 0.99, 1.04], flow: 1.2, camera: { zoom: 1.38, x: 0.46, y: -0.28 } },
   { id: 'about', label: 'about', chrome: 0.68, warp: 0.9, tint: [1.08, 0.52, 1.75], flow: 0.95, camera: { zoom: 1.92, x: -0.34, y: -0.42 } },
   { id: 'credentials', label: 'credentials', chrome: 1, warp: 0.18, tint: [0.82, 0.92, 1.18], flow: 0.55, camera: { zoom: 1.62, x: -0.52, y: 0.24 } },
   { id: 'experiments', label: 'experiments', chrome: 0.9, warp: 1.35, tint: [0.66, 1.3, 0.6], flow: 1.8, camera: { zoom: 1.78, x: 0.22, y: 0.5 } },

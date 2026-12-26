@@ -9,6 +9,7 @@ export type FieldMaterial = {
   camX: number
   camY: number
   textmode: number
+  invert: number
   entered: boolean
   dragReadyAt: number
 }
@@ -24,6 +25,7 @@ export const fieldMaterial: FieldMaterial = {
   camX: 0,
   camY: 0,
   textmode: 0,
+  invert: 0,
   entered: false,
   dragReadyAt: 0,
 }

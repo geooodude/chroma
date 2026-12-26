@@ -33,6 +33,7 @@ function readSections(): SectionMetric[] {
       warp: spec.warp,
       tint: spec.tint,
       flow: spec.flow,
+      invert: spec.invert ?? 0,
       camera: spec.camera,
     }
   })
@@ -101,6 +102,7 @@ export function useSnapSections(enabled: boolean) {
         fieldMaterial.warp = spec.warp
         fieldMaterial.tint = spec.tint
         fieldMaterial.flow = spec.flow
+        fieldMaterial.invert = spec.invert ?? 0
         fieldMaterial.zoom = 1
         fieldMaterial.camX = 0
         fieldMaterial.camY = 0
@@ -113,6 +115,7 @@ export function useSnapSections(enabled: boolean) {
       fieldMaterial.warp = sample.warp
       fieldMaterial.tint = sample.tint
       fieldMaterial.flow = sample.flow
+      fieldMaterial.invert = sample.invert
       fieldMaterial.zoom = sample.zoom
       fieldMaterial.camX = sample.camX
       fieldMaterial.camY = sample.camY

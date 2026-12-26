@@ -26,6 +26,7 @@ class AudioEngine {
   private muted = true
   private reduced = false
   private lastBiome = ''
+  private droneFullAt = 0
   private shaper: WaveShaperNode | null = null
   private dryGain: GainNode | null = null
   private wetGain: GainNode | null = null
@@ -233,7 +234,9 @@ class AudioEngine {
     gain.gain.value = 0.0001
     filter.connect(gain)
     gain.connect(this.bed)
-    gain.gain.linearRampToValueAtTime(0.05, this.ctx.currentTime + 3)
+    this.droneFullAt = this.ctx.currentTime + 4.6
+    gain.gain.linearRampToValueAtTime(0.016, this.ctx.currentTime + 3.2)
+    gain.gain.linearRampToValueAtTime(0.05, this.ctx.currentTime + 4.6)
     const ctx = this.ctx
     ;[55, 55.7, 110.3, 164.8].forEach((freq, i) => {
       const osc = ctx.createOscillator()
@@ -261,20 +264,25 @@ class AudioEngine {
   // the bed shifts character per screen: cutoff, resonance, breath rate
   private droneMood(biome: string) {
     if (!this.ctx || !this.droneFilter || !this.droneLfo || !this.droneLfoGain) return
-    const moods: Record<string, { cutoff: number; q: number; breath: number; depth: number }> = {
-      intro: { cutoff: 320, q: 6, breath: 0.07, depth: 180 },
-      work: { cutoff: 460, q: 5, breath: 0.09, depth: 220 },
-      credentials: { cutoff: 250, q: 7, breath: 0.05, depth: 120 },
-      experiments: { cutoff: 620, q: 9, breath: 0.14, depth: 300 },
-      about: { cutoff: 190, q: 8, breath: 0.045, depth: 90 },
-      contact: { cutoff: 400, q: 6, breath: 0.06, depth: 200 },
+    const moods: Record<string, { cutoff: number; q: number; breath: number; depth: number; root: number; level: number }> = {
+      intro: { cutoff: 320, q: 6, breath: 0.07, depth: 180, root: 1, level: 0.05 },
+      work: { cutoff: 950, q: 4, breath: 0.12, depth: 420, root: 1.122, level: 0.058 },
+      about: { cutoff: 135, q: 9, breath: 0.035, depth: 60, root: 0.891, level: 0.062 },
+      credentials: { cutoff: 210, q: 13, breath: 0.05, depth: 90, root: 0.944, level: 0.045 },
+      experiments: { cutoff: 1500, q: 15, breath: 0.3, depth: 800, root: 1.189, level: 0.052 },
+      contact: { cutoff: 680, q: 5, breath: 0.08, depth: 300, root: 1.06, level: 0.06 },
     }
     const mood = moods[biome] ?? moods.intro
     const t = this.ctx.currentTime
-    this.droneFilter.frequency.setTargetAtTime(mood.cutoff, t, 1.2)
-    this.droneFilter.Q.setTargetAtTime(mood.q, t, 1.2)
-    this.droneLfo.frequency.setTargetAtTime(mood.breath, t, 1.2)
-    this.droneLfoGain.gain.setTargetAtTime(mood.depth, t, 1.2)
+    this.droneFilter.frequency.setTargetAtTime(mood.cutoff, t, 0.9)
+    this.droneFilter.Q.setTargetAtTime(mood.q, t, 0.9)
+    this.droneLfo.frequency.setTargetAtTime(mood.breath, t, 0.9)
+    this.droneLfoGain.gain.setTargetAtTime(mood.depth, t, 0.9)
+    if (this.droneGain && t >= this.droneFullAt) this.droneGain.gain.setTargetAtTime(mood.level, t, 0.9)
+    const base = [55, 55.7, 110.3, 164.8]
+    this.drone.slice(0, 4).forEach((osc, i) => {
+      osc.frequency.setTargetAtTime(base[i] * mood.root, t, 1.1)
+    })
   }
 
   private stopDrone() {

@@ -61,6 +61,7 @@ function OrganismMesh({
       uTint: { value: new THREE.Vector3(0.92, 0.95, 1.05) },
       uFlow: { value: 1 },
       uTextmode: { value: 0 },
+      uInvert: { value: 0 },
     }),
     [reduced, seed],
   )
@@ -104,6 +105,7 @@ function OrganismMesh({
     mat.uniforms.uCam.value.set(reduced ? 0 : fieldMaterial.camX, reduced ? 0 : fieldMaterial.camY)
     mat.uniforms.uTint.value.set(...fieldMaterial.tint)
     mat.uniforms.uFlow.value = reduced ? 1 : fieldMaterial.flow
+    mat.uniforms.uInvert.value = reduced ? 0 : fieldMaterial.invert
     const tm = mat.uniforms.uTextmode.value as number
     mat.uniforms.uTextmode.value = tm + (fieldMaterial.textmode - tm) * Math.min(1, delta * 3.2)
     if (!reduced) audio.bend(pointer.current.hold)

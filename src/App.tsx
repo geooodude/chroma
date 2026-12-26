@@ -3,6 +3,7 @@ import { audio } from './audio/engine'
 import { OrganismCanvas } from './organism/OrganismCanvas'
 import { formatSeed, visitSeed } from './organism/seed'
 import { Journey } from './journey/Journey'
+import { Cursor } from './journey/Cursor'
 
 export default function App() {
   const [entered, setEntered] = useState(false)
@@ -42,6 +43,7 @@ export default function App() {
 
   return (
     <div className={entered ? 'stage entered' : 'stage'}>
+      <Cursor />
       <OrganismCanvas seedLabel={formatSeed(seed)} />
       <Journey
         entered={entered}

@@ -1456,3 +1456,110 @@ body.textmode-on .panel.contact.active a.cta-button { animation: none; backgroun
   transform: translateY(1px);
   box-shadow: 0 6px 18px rgb(0 0 0 / 0.5), inset 0 2px 6px rgb(0 0 0 / 0.35);
 }
+
+/* CTA text stays bone-grey through the purple fade */
+.contact a.cta-button { color: #e8e3d8; }
+.panel.contact.active a.cta-button { color: #e8e3d8; }
+/* coordinates right, vertically centered with corner geo */
+.hud-tr {
+  left: auto;
+  right: 2.1rem;
+  top: 1.55rem;
+  transform: translateY(-50%);
+  text-align: right;
+}
+/* impact accents match the toned CTA violet */
+.stat strong em { color: #9a8bc4; }
+
+/* textmode CTA: dark plate, bone text (was white-on-white) */
+body.textmode-on .contact a.cta-button,
+body.textmode-on .panel.contact.active a.cta-button {
+  background: #14151c;
+  color: #e8e3d8;
+  border: 1px solid rgb(215 219 226 / 0.45);
+  box-shadow: none;
+  animation: none;
+}
+
+/* textmode CTA still earns its color: dark plate -> toned violet, boxy */
+body.textmode-on .contact a.cta-button {
+  transition: background-color 1400ms ease, color 1400ms ease;
+}
+body.textmode-on .panel.contact.active a.cta-button {
+  background-color: #574b7d;
+  color: #e8e3d8;
+  transition-delay: 2.75s;
+}
+
+/* highlights: inverted field, dark ink */
+#work h2, #work .stat strong { color: #101116; }
+#work .stat span { color: rgb(16 17 22 / 0.72); }
+#work .tech, #work .logo { color: rgb(16 17 22 / 0.82); }
+#work .stats::after { background: linear-gradient(90deg, transparent, rgb(16 17 22 / 0.4), transparent); }
+
+/* inverted highlights: full negative, black ink, logo hovers alive */
+#work h2, #work .stat strong { color: #05060a; }
+#work .stat span { color: rgb(5 6 10 / 0.78); }
+#work .stat strong em { color: #4c3d78; }
+#work .tech, #work .logo { color: rgb(5 6 10 / 0.88); transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), color 220ms ease, opacity 220ms ease; }
+#work .tech:hover { color: var(--brand); transform: translateY(-4px) scale(1.06); }
+#work .logo:hover { opacity: 1; transform: translateY(-3px); }
+
+/* invert reverted: highlights back to dark field, light ink; logo hovers stay */
+#work h2, #work .stat strong { color: var(--chrome-highlight); }
+#work .stat span { color: rgb(215 219 226 / 0.72); }
+#work .stat strong em { color: #9a8bc4; }
+#work .tech, #work .logo { color: rgb(215 219 226 / 0.88); }
+#work .stats::after { background: linear-gradient(90deg, transparent, rgb(215 219 226 / 0.35), transparent); }
+
+/* custom cursor: chrome probe */
+html.custom-cursor, html.custom-cursor a, html.custom-cursor button { cursor: none; }
+.cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid rgb(255 255 255 / 0.9);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.25), inset 0 0 12px rgb(255 255 255 / 0.18);
+}
+.cursor-ring::after {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid rgb(255 255 255 / 0.35);
+  border-radius: 50%;
+}
+.cursor-dot {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+}
+body.textmode-on .cursor { mix-blend-mode: normal; }
+body.textmode-on .cursor-ring {
+  border-radius: 0;
+  border-color: rgb(154 139 196 / 0.95);
+  box-shadow: none;
+}
+body.textmode-on .cursor-ring::after { border-radius: 0; border-color: rgb(154 139 196 / 0.4); }
+body.textmode-on .cursor-dot { border-radius: 0; background: #9a8bc4; }
+@media (pointer: coarse) { .cursor { display: none; } }
+
+/* press: black hole — core swells black with a hot rim, ring spirals in */
+.cursor-dot { transition: background 250ms ease, box-shadow 250ms ease; }
+.cursor.down .cursor-dot {
+  background: #000;
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.95), 0 0 18px 4px rgb(154 139 196 / 0.55);
+}
+.cursor.down .cursor-ring { border-color: rgb(255 255 255 / 0.65); }

@@ -27,6 +27,7 @@ uniform float uReduced;
 uniform vec3 uTint;
 uniform float uFlow;
 uniform float uTextmode;
+uniform float uInvert;
 
 varying vec2 vUv;
 
@@ -77,7 +78,9 @@ float terrain(vec2 p) {
   float pool = uHold * exp(-md * md * 1.35);
   float rd = length(p - uRipplePos);
   float ring = sin(rd * 16.0 - uRippleAge * 11.0) * exp(-rd * 2.1) * uRipple;
-  p += dir * (dent * 0.2 + pool * 0.16);
+  vec2 perp = vec2(-dir.y, dir.x);
+  p += dir * (dent * 0.2 + pool * 0.34);
+  p += perp * pool * 0.38;
   p += dir * ring * 0.1;
 
   float ang = t * 0.028;
@@ -179,6 +182,7 @@ void main() {
 
   col += (hash(gl_FragCoord.xy + fract(uTime) * 80.0) - 0.5) * 0.035;
   col *= 1.0 - 0.28 * dot(uv, uv) * 0.35;
+  col = mix(col, vec3(1.0) - col, uInvert);
   gl_FragColor = vec4(pow(max(col, 0.0), vec3(0.92)), 1.0);
 }
 `
