@@ -28,6 +28,7 @@ function specimensFor(biome: BiomeId) {
 export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps) {
   const seed = useMemo(() => visitSeed(), [])
   const enterTlRef = useRef<gsap.core.Timeline | null>(null)
+  const rippleTimerRef = useRef<number | null>(null)
   const [biome, setBiome] = useState<BiomeId>('intro')
   const [gateMounted, setGateMounted] = useState(true)
   const [textmode, setTextmode] = useState(false)
@@ -92,7 +93,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
         scaleEnd: footerFont / miniFont,
         contactTop: contact?.offsetTop ?? 0,
         targetX: target?.left ?? 0,
-        targetY: (target?.top ?? 0) + window.scrollY + 18,
+        targetY: (target?.top ?? 0) + window.scrollY + footerFont * 0.15,
       }
     }
     measure()
@@ -126,7 +127,8 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
             measure()
           }
           if (sy < m.contactTop - m.vh * 2) measuredForFinale = false
-          const t2 = clamp01((sy - (m.contactTop - m.vh)) / m.vh)
+          const endY = Math.min(m.contactTop, document.documentElement.scrollHeight - m.vh)
+          const t2 = clamp01((sy - (endY - m.vh)) / m.vh)
           // smootherstep over a padded range: zero velocity at both ends,
           // so geo gathers out of the corner and settles without a pop
           const u = clamp01((t2 - 0.06) / 0.88)
@@ -177,7 +179,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
     if (!entered) return
     fieldMaterial.dragReadyAt = performance.now() + 4500
     // ripple fires the moment geo finishes filling (3.2s), not on click
-    window.setTimeout(() => window.dispatchEvent(new Event('geo-ripple')), 3200)
+    rippleTimerRef.current = window.setTimeout(() => window.dispatchEvent(new Event('geo-ripple')), 3200)
     if (prefersReducedMotion()) return
 
     const ctx = gsap.context(() => {
@@ -185,7 +187,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
         defaults: { ease: signatureEase },
         onComplete: () => setGateMounted(false),
       })
-      tl.to('.gate', { opacity: 0, clipPath: 'inset(0 0 100% 0)', duration: 1.1 }, 0)
+      tl.to('.gate', { opacity: 0, duration: 1.6, ease: 'power2.inOut' }, 0)
       // hero geo fill + grow is CSS-driven; a GSAP opacity tween here flickered it
       // subtitle waits for geo to fully materialize, then wipes up
       tl.fromTo(
@@ -211,7 +213,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
       enterTlRef.current = tl
     })
 
-    const failsafe = window.setTimeout(() => setGateMounted(false), 1500)
+    const failsafe = window.setTimeout(() => setGateMounted(false), 5400)
     return () => {
       window.clearTimeout(failsafe)
       ctx.revert()
@@ -220,12 +222,18 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
 
   // leaving the hero early completes the entrance instantly: dock/hud just exist
   useEffect(() => {
-    if (entered && biome !== 'intro') enterTlRef.current?.progress(1)
+    if (entered && biome !== 'intro') {
+      enterTlRef.current?.progress(1)
+      if (rippleTimerRef.current) window.clearTimeout(rippleTimerRef.current)
+    }
   }, [entered, biome])
   // any scroll intent during the entrance ends the staging: nav just exists
   useEffect(() => {
     if (!entered) return
-    const finish = () => enterTlRef.current?.progress(1)
+    const finish = () => {
+      enterTlRef.current?.progress(1)
+      if (rippleTimerRef.current) window.clearTimeout(rippleTimerRef.current)
+    }
     window.addEventListener('wheel', finish, { passive: true })
     window.addEventListener('touchmove', finish, { passive: true })
     window.addEventListener('keydown', finish)

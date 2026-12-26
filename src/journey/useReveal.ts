@@ -42,6 +42,7 @@ export function useReveal(entered: boolean) {
         for (const entry of entries) {
           const tl = timelines.find((item) => item.data === entry.target)
           if (!tl) continue
+          entry.target.classList.toggle('in-view', entry.isIntersecting)
           if (entry.isIntersecting) tl.restart()
           else tl.pause(0)
         }

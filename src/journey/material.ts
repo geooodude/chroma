@@ -14,8 +14,8 @@ export type FieldMaterial = {
 }
 
 export const fieldMaterial: FieldMaterial = {
-  chrome: 0.78,
-  warp: 0.55,
+  chrome: 0.82,
+  warp: 0.5,
   warpBoost: 0,
   tint: [0.92, 0.95, 1.05],
   flow: 1,

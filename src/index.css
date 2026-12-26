@@ -1277,3 +1277,182 @@ a { -webkit-touch-callout: none; }
   .hero-role { font-size: 1rem; }
   .hud-tl, .hud-tr { font-size: 0.66rem; }
 }
+
+/* weightier chrome: glass dock + pill controls */
+.dock {
+  border: 1px solid rgb(215 219 226 / 0.28);
+  border-radius: 999px;
+  background: rgb(10 11 16 / 0.72);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 18px 50px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(244 246 248 / 0.14);
+  padding: 0.35rem;
+}
+.dock a {
+  border-radius: 999px;
+  font-weight: 600;
+  color: rgb(232 227 216 / 0.78);
+  transition: background 200ms ease, color 200ms ease;
+}
+.dock a:hover { background: rgb(244 246 248 / 0.08); color: var(--chrome-highlight); }
+.dock a.on {
+  background: rgb(244 246 248 / 0.14);
+  color: var(--chrome-highlight);
+  box-shadow: inset 0 1px 0 rgb(244 246 248 / 0.22), 0 4px 16px rgb(0 0 0 / 0.35);
+}
+.gate-actions button, .mute, .textmode-toggle {
+  border: 1px solid rgb(215 219 226 / 0.32);
+  border-radius: 999px;
+  background: rgb(10 11 16 / 0.62);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(244 246 248 / 0.14);
+  padding: 0.55rem 1.05rem;
+  font-weight: 600;
+}
+.gate-actions button:hover, .mute:hover, .textmode-toggle:hover {
+  background: rgb(244 246 248 / 0.14);
+  color: var(--chrome-highlight);
+}
+.socials a {
+  background: rgb(10 11 16 / 0.55);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.4), inset 0 1px 0 rgb(244 246 248 / 0.16);
+}
+
+/* coordinates centered in top bar, geo stays left */
+.hud-tr {
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+/* highlights: divider line fades in after impacts finish, tighter logo space */
+#work .stats { position: relative; padding-bottom: 1.8rem; }
+#work .stats::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgb(215 219 226 / 0.45), transparent);
+  opacity: 0;
+  transition: opacity 900ms ease;
+}
+#work.in-view .stats::after { opacity: 1; transition-delay: 2.35s; }
+#work .tech-stack { margin-top: clamp(1.6rem, 4vh, 2.6rem); }
+#work .logos { margin-top: clamp(1.4rem, 3.5vh, 2.4rem); }
+
+/* darker purple CTA, amber highlights, nav sheen, no blend flash on hero */
+.panel.contact.active a.cta-button { background-color: #4c1d95; }
+.stat strong em { color: #e8b93e; }
+.dock { position: fixed; overflow: hidden; }
+.dock::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(115deg, transparent 30%, rgb(244 246 248 / 0.16) 48%, rgb(244 246 248 / 0.04) 55%, transparent 70%);
+  background-size: 250% 100%;
+  animation: dock-sheen 7s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes dock-sheen {
+  0%, 55% { background-position: 120% 0; }
+  85%, 100% { background-position: -120% 0; }
+}
+.hero h1 { mix-blend-mode: normal; }
+
+/* gate primary stays legible on glass; no scrollbar-width jump on enter */
+.gate-actions button.primary {
+  background: var(--chrome-highlight);
+  color: var(--void);
+  border-color: transparent;
+}
+.gate-actions button.primary:hover { background: #fff; color: var(--void); }
+html { scrollbar-gutter: stable; }
+
+/* CTA purple: toned down (grey added), not pure saturated violet */
+.panel.contact.active a.cta-button { background-color: #574b7d; }
+
+/* divider waits for all four impacts + count-ups to fully land */
+#work.in-view .stats::after { transition: opacity 1200ms ease 3.3s; }
+
+/* textmode: boxy controls, ./ travels with the label so both center as one */
+body.textmode-on .dock,
+body.textmode-on .dock a,
+body.textmode-on .mute,
+body.textmode-on .textmode-toggle,
+body.textmode-on .gate-actions button { border-radius: 2px; }
+body.textmode-on .dock::before { display: none; }
+body.textmode-on .dock a::before {
+  position: static;
+  transform: none;
+  margin-right: 0.45em;
+}
+
+/* metallic controls: brushed gradients + travelling sheen */
+.dock {
+  background: linear-gradient(180deg, rgb(52 56 66 / 0.82), rgb(14 15 20 / 0.86) 55%, rgb(30 32 40 / 0.82));
+}
+.dock a.on {
+  background: linear-gradient(180deg, rgb(244 246 248 / 0.28), rgb(244 246 248 / 0.1) 55%, rgb(244 246 248 / 0.18));
+}
+.gate-actions button, .mute, .textmode-toggle, .socials a {
+  background: linear-gradient(180deg, rgb(64 68 80 / 0.75), rgb(16 17 23 / 0.82) 55%, rgb(38 40 50 / 0.75));
+}
+.gate-actions button.primary {
+  background: linear-gradient(180deg, #ffffff, #cfd5de 48%, #9aa3ad 52%, #e6eaef);
+  color: var(--void);
+}
+.panel.contact.active a.cta-button {
+  background:
+    linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.28) 50%, transparent 65%),
+    linear-gradient(180deg, #7d6fa8, #574b7d 48%, #3f3460 52%, #665a8f);
+  background-size: 250% 100%, 100% 100%;
+  background-position: 120% 0, 0 0;
+  animation: cta-sheen 6s ease-in-out infinite;
+  box-shadow: 0 16px 44px rgb(0 0 0 / 0.5), inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.35);
+}
+@keyframes cta-sheen {
+  0%, 50% { background-position: 120% 0, 0 0; }
+  80%, 100% { background-position: -120% 0, 0 0; }
+}
+body.textmode-on .dock, body.textmode-on .gate-actions button,
+body.textmode-on .mute, body.textmode-on .textmode-toggle {
+  background: rgb(10 11 16 / 0.85);
+}
+body.textmode-on .panel.contact.active a.cta-button { animation: none; background: #574b7d; }
+
+/* bottom controls: one shared height, aligned baseline */
+.dock, .mute, .textmode-toggle { height: 3.4rem; bottom: 1.15rem; }
+.mute, .textmode-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1.05rem;
+}
+.dock a { min-height: 0; height: 100%; }
+@media (max-width: 640px) {
+  .mute, .textmode-toggle { bottom: 4.9rem; height: 2.9rem; }
+  .dock { height: 3.2rem; }
+}
+
+/* hover keeps the metal: brighter gradient + lift, never flat */
+.gate-actions button, .mute, .textmode-toggle, .socials a, .dock a {
+  transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease, color 180ms ease;
+}
+.gate-actions button:hover, .mute:hover, .textmode-toggle:hover {
+  background: linear-gradient(180deg, rgb(92 98 114 / 0.85), rgb(24 26 34 / 0.88) 55%, rgb(54 58 72 / 0.85));
+  transform: translateY(-2px);
+  box-shadow: 0 16px 38px rgb(0 0 0 / 0.55), inset 0 1px 0 rgb(255 255 255 / 0.28), inset 0 -1px 0 rgb(0 0 0 / 0.4);
+  color: var(--chrome-highlight);
+}
+.gate-actions button.primary:hover {
+  background: linear-gradient(180deg, #ffffff, #e2e7ee 48%, #aeb7c2 52%, #f2f5f8);
+  color: var(--void);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 42px rgb(0 0 0 / 0.55), inset 0 1px 0 #fff, inset 0 -1px 0 rgb(0 0 0 / 0.18);
+}
+.gate-actions button:active, .mute:active, .textmode-toggle:active {
+  transform: translateY(1px);
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.5), inset 0 2px 6px rgb(0 0 0 / 0.35);
+}

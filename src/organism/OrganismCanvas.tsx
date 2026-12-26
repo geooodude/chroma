@@ -90,7 +90,7 @@ function OrganismMesh({
     mat.uniforms.uRes.value.set(buffer.x, buffer.y)
     mat.uniforms.uTime.value = reduced ? 8 : state.clock.elapsedTime
     mat.uniforms.uMouse.value.set(pointer.current.x, pointer.current.y)
-    mat.uniforms.uEnergy.value = reduced || !fieldMaterial.entered ? 0 : pointer.current.energy
+    mat.uniforms.uEnergy.value = reduced || !fieldMaterial.entered ? 0 : pointer.current.energy * Math.min(1, Math.max(0, (performance.now() - fieldMaterial.dragReadyAt) / 900 + 1))
     mat.uniforms.uHold.value = reduced || !fieldMaterial.entered ? 0 : pointer.current.hold
     mat.uniforms.uRipple.value = reduced ? 0 : pointer.current.ripple
     mat.uniforms.uRippleAge.value = pointer.current.rippleAge
