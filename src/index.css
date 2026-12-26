@@ -1248,3 +1248,32 @@ body.textmode-on .specimen {
 body.textmode-on h2::before { left: -4.4rem; }
 body.textmode-on .index a::before { left: -4.4rem; }
 body.textmode-on .sid::before { left: -2.2rem; }
+
+/* press-and-drag disturbs the field, never drags links/text */
+body {
+  -webkit-user-select: none;
+  user-select: none;
+}
+a, img, button {
+  -webkit-user-drag: none;
+}
+a { -webkit-touch-callout: none; }
+
+/* mobile spacing pass */
+@media (max-width: 640px) {
+  .dock {
+    width: calc(100vw - 1.2rem);
+    max-width: none;
+  }
+  .dock a {
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    padding: 0.85rem 0.1rem;
+    white-space: nowrap;
+  }
+  .panel { padding-left: 1.4rem; padding-right: 1.4rem; }
+  h2 { font-size: clamp(2.6rem, 13vw, 4rem); }
+  .index a { font-size: 1.55rem; }
+  .hero-role { font-size: 1rem; }
+  .hud-tl, .hud-tr { font-size: 0.66rem; }
+}
