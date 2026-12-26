@@ -542,9 +542,6 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
         </button>
       )}
 
-      <TickRail />
-
-      <MagneticDock label="sections">
       {entered && (
         <button
           type="button"
@@ -552,8 +549,20 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           aria-pressed={textmode}
           onClick={() => setTextmode((value) => !value)}
         >
-          {textmode ? 'restore' : (
-            <svg className="nerd-svg" width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
+          {textmode ? (<svg className="nerd-svg" width="32" height="32" viewBox="0 0 48 48" shapeRendering="crispEdges" aria-hidden="true">
+                <rect x="7" y="7" width="34" height="34" fill="#0a0f0a" stroke="#7dff9a" strokeWidth="2"/>
+                <g fill="none" stroke="#7dff9a" strokeWidth="2.4">
+                  <rect x="11" y="18" width="10" height="8"/>
+                  <rect x="27" y="18" width="10" height="8"/>
+                  <path d="M21 20h6"/>
+                </g>
+                <rect x="15" y="21" width="3" height="3" fill="#7dff9a"/>
+                <rect x="30" y="21" width="3" height="3" fill="#7dff9a"/>
+                <path d="M16 32h16" stroke="#7dff9a" strokeWidth="2.4"/>
+                <rect x="20" y="32" width="3" height="5" fill="#7dff9a"/>
+                <rect x="25" y="32" width="3" height="5" fill="#7dff9a"/>
+              </svg>) : (
+            <svg className="nerd-svg" width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">
                 <defs>
                   <linearGradient id="nerdChrome" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="#ffffff"/>
@@ -580,7 +589,10 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           )}
         </button>
       )}
-        {biomes.filter((item) => item.id !== 'intro').map((item) => (
+        <TickRail />
+
+      <MagneticDock label="sections">
+      {biomes.filter((item) => item.id !== 'intro').map((item) => (
           <a key={item.id} href={`#${item.id}`} className={biome === item.id ? 'on' : undefined}>
             {item.label}
           </a>

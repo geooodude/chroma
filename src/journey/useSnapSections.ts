@@ -165,7 +165,7 @@ export function useSnapSections(enabled: boolean) {
         lastStepAt = performance.now()
         // swallow the tail of the gesture that brought us here, so trackpad
         // momentum doesn't intra-scroll a tall section past its title
-        landingLockUntil = performance.now() + 650
+        landingLockUntil = performance.now() + 950
         frame = 0
         window.scrollTo(0, y)
         writeMaterial(y)
@@ -225,7 +225,7 @@ export function useSnapSections(enabled: boolean) {
       // a gesture that scrolled inside a section can't also step out of
       // it — momentum dies at the edge, next gesture steps
       if (now - lastIntraAt < 650) return
-      if (animating || now - lastStepAt < 350) return
+      if (animating || now - lastStepAt < 950) return
       if (gap > 400) wheelAcc = 0
       wheelAcc += event.deltaY
       window.clearTimeout(wheelTimer)
@@ -294,7 +294,9 @@ export function useSnapSections(enabled: boolean) {
         }
         return
       }
+      if (performance.now() - lastStepAt < 950 || performance.now() < landingLockUntil) return
       audio.tick(delta)
+      lastStepAt = performance.now()
       goBy(delta > 0 ? 1 : -1)
     }
 
