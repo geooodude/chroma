@@ -244,7 +244,7 @@ export function useSnapSections(enabled: boolean) {
       touchX = event.touches[0]?.clientX ?? 0
       touchLastY = touchY
       touchMoved = 0
-      touchInDock = !!(event.target as HTMLElement | null)?.closest('.dock')
+      touchInDock = !!(event.target as HTMLElement | null)?.closest('.dock, .hero h1')
     }
 
     const onTouchMove = (event: TouchEvent) => {
@@ -257,14 +257,7 @@ export function useSnapSections(enabled: boolean) {
       touchLastY = currentY
       touchMoved += Math.abs(delta)
       if (animating) return
-      if (intraScroll(delta)) return
-      const { start, end } = sectionRange(index)
-      const vh = window.innerHeight
-      const next = Math.min(Math.max(window.scrollY + delta, start - vh * 0.45), end + vh * 0.45)
-      y = next
-      target = next
-      window.scrollTo(0, next)
-      writeMaterial(next)
+      intraScroll(delta)
     }
 
     const onTouchEnd = (event: TouchEvent) => {
@@ -273,19 +266,10 @@ export function useSnapSections(enabled: boolean) {
       const delta = touchY - endY
       const { start, end } = sectionRange(index)
       const sy = window.scrollY
-      if (sy > end + 56) { audio.tick(delta); goBy(1); return }
-      if (sy < start - 56) { audio.tick(delta); goBy(-1); return }
-      if (sy < start || sy > end) {
-        target = Math.min(Math.max(sy, start), end)
-        y = sy
-        v = 0
-        animating = true
-        last = performance.now()
-        if (!frame) frame = requestAnimationFrame(tick)
-        return
-      }
       if (Math.abs(delta) < 48 || touchMoved < 48) return
       if (animating) return
+      const atEdge = delta > 0 ? sy >= end - 2 : sy <= start + 2
+      if (!atEdge) return
       audio.tick(delta)
       goBy(delta > 0 ? 1 : -1)
     }

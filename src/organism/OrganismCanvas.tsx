@@ -237,7 +237,7 @@ export function OrganismCanvas({ seedLabel }: OrganismCanvasProps) {
       {!failed && (
         <Canvas
           className="organism-canvas"
-          dpr={[1, 1.75]}
+          dpr={window.innerWidth <= 900 ? [1, 1.25] : [1, 1.75]}
           frameloop={hidden ? 'never' : 'always'}
           gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
           orthographic

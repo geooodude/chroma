@@ -146,8 +146,8 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
         scaleStart: parseFloat(getComputedStyle(hero).fontSize) / miniFont,
         scaleEnd: footerFont / miniFont,
         contactTop: contact?.offsetTop ?? 0,
-        targetX: target?.left ?? 0,
-        targetY: (target?.top ?? 0) + window.scrollY + footerFont * 0.15,
+        targetX: (target?.left ?? 0) + (window.innerWidth <= 900 ? 18 : 0),
+        targetY: (target?.top ?? 0) + window.scrollY + (window.innerWidth <= 900 ? 0 : footerFont * 0.15),
       }
     }
     measure()

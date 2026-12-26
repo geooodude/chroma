@@ -1957,3 +1957,7 @@ body.textmode-on .contact a.cta-button { padding-inline: 2.2rem; }
 .dock { touch-action: pan-x; }
 body { overscroll-behavior-y: none; }
 .hud-tr { top: 1.58rem; }
+@media (max-width: 900px) {
+  .top-blur { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .dock, .textmode-toggle, .mute { backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+}
