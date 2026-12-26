@@ -530,18 +530,6 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
       {entered && (
         <button
           type="button"
-          className="textmode-toggle"
-          aria-pressed={textmode}
-          onClick={() => setTextmode((value) => !value)}
-        >
-          {textmode ? 'restore' : (
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="8 6 3 12 8 18"/><polyline points="16 6 21 12 16 18"/><line x1="13.5" y1="4" x2="10.5" y2="20"/></svg>
-          )}
-        </button>
-      )}
-      {entered && (
-        <button
-          type="button"
           className="mute"
           aria-pressed={muted}
           onClick={onToggleMute}
@@ -557,6 +545,41 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
       <TickRail />
 
       <MagneticDock label="sections">
+      {entered && (
+        <button
+          type="button"
+          className="textmode-toggle"
+          aria-pressed={textmode}
+          onClick={() => setTextmode((value) => !value)}
+        >
+          {textmode ? 'restore' : (
+            <svg className="nerd-svg" width="26" height="26" viewBox="0 0 48 48" aria-hidden="true">
+                <defs>
+                  <linearGradient id="nerdChrome" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stopColor="#ffffff"/>
+                    <stop offset="0.45" stopColor="#aeb7c2"/>
+                    <stop offset="0.62" stopColor="#e6eaef"/>
+                    <stop offset="1" stopColor="#6b7482"/>
+                  </linearGradient>
+                </defs>
+                <circle cx="24" cy="24" r="19" fill="url(#nerdChrome)"/>
+                <circle cx="24" cy="24" r="19" fill="none" stroke="rgb(16 18 24 / 0.55)" strokeWidth="1.4"/>
+                <g fill="none" stroke="#14161d" strokeWidth="2.6">
+                  <rect x="8.5" y="17" width="12.5" height="10" rx="2.5"/>
+                  <rect x="27" y="17" width="12.5" height="10" rx="2.5"/>
+                  <path d="M21 20.5h6M8.5 19.5 5.5 17M39.5 19.5l3-2.5"/>
+                </g>
+                <circle cx="14.7" cy="22" r="1.9" fill="#14161d"/>
+                <circle cx="33.2" cy="22" r="1.9" fill="#14161d"/>
+                <path d="M16 31.5q8 6 16 0" fill="none" stroke="#14161d" strokeWidth="2.4" strokeLinecap="round"/>
+                <g fill="#ffffff" stroke="#14161d" strokeWidth="1.3">
+                  <rect x="20.6" y="34.2" width="3.2" height="4.6" rx="0.7"/>
+                  <rect x="24.2" y="34.2" width="3.2" height="4.6" rx="0.7"/>
+                </g>
+              </svg>
+          )}
+        </button>
+      )}
         {biomes.filter((item) => item.id !== 'intro').map((item) => (
           <a key={item.id} href={`#${item.id}`} className={biome === item.id ? 'on' : undefined}>
             {item.label}

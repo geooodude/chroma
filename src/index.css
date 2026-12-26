@@ -2236,3 +2236,46 @@ body.textmode-on .textmode-toggle {
 .textmode-toggle { width: 2.6rem; height: 2.6rem; }
 .textmode-toggle svg { width: 15px; height: 15px; }
 @media (max-width: 900px) { .textmode-toggle { margin-left: -1.3rem; } }
+.textmode-toggle { width: 3.4rem; height: 3.4rem; }
+.textmode-toggle .nerd { font-size: 1.35rem; line-height: 1; filter: saturate(0.85); }
+@media (max-width: 900px) { .textmode-toggle { margin-left: -1.7rem; } }
+.textmode-toggle { width: 4rem; height: 4rem; }
+.textmode-toggle .nerd-svg { width: 34px; height: 34px; }
+@media (max-width: 900px) { .textmode-toggle { margin-left: -2rem; } }
+
+/* nerd toggle lives in the dock, pinned left */
+.dock .textmode-toggle {
+  position: sticky;
+  left: 0;
+  flex: 0 0 auto;
+  width: 3.1rem;
+  height: 3.1rem;
+  margin: auto 0.35rem auto 0;
+  z-index: 2;
+}
+.dock .textmode-toggle .nerd-svg { width: 30px; height: 30px; }
+@media (max-width: 900px) {
+  .dock .textmode-toggle { margin-left: 0; }
+}
+
+/* nerd seamless in dock: no disc, hairline divider */
+.dock .textmode-toggle {
+  width: 3.4rem;
+  height: auto;
+  align-self: stretch;
+  margin: 0;
+  background: none;
+  border: 0;
+  border-right: 1px solid rgb(226 232 240 / 0.14);
+  border-radius: 999px 0 0 999px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.dock .textmode-toggle:hover { background: rgb(255 255 255 / 0.06); }
+.dock .textmode-toggle .nerd-svg { width: 32px; height: 32px; display: block; }
+body.textmode-on .dock .textmode-toggle {
+  background: rgb(125 255 154 / 0.08);
+  border-radius: 0;
+  width: 4.6rem;
+}
