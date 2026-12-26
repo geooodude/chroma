@@ -46,7 +46,7 @@ export function Cursor() {
     const frame = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
-      const k = 1 - Math.exp(-dt * 14)
+      const k = 1 - Math.exp(-dt * 26)
       rx += (x - rx) * k
       ry += (y - ry) * k
       const vx = x - rx
@@ -54,9 +54,9 @@ export function Cursor() {
       const speed = Math.hypot(vx, vy)
       const angle = Math.atan2(vy, vx)
       const stretch = 1 + Math.min(speed / 220, 0.55)
-      const hs = 1 - Math.exp(-dt * 9)
+      const hs = 1 - Math.exp(-dt * 13)
       hoverScale += ((hover ? 1.9 : 1) - hoverScale) * hs
-      pressScale += ((down ? 0.42 : 1) - pressScale) * (1 - Math.exp(-dt * 10))
+      pressScale += ((down ? 0.42 : 1) - pressScale) * (1 - Math.exp(-dt * 15))
       const scale = hoverScale * pressScale
       root.style.transform = `translate(${rx}px, ${ry}px)`
       const ring = root.firstElementChild as HTMLElement

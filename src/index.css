@@ -1563,3 +1563,4 @@ body.textmode-on .cursor-dot { border-radius: 0; background: #9a8bc4; }
   box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.95), 0 0 18px 4px rgb(154 139 196 / 0.55);
 }
 .cursor.down .cursor-ring { border-color: rgb(255 255 255 / 0.65); }
+.cursor, .cursor-ring, .cursor-dot { will-change: transform; }
