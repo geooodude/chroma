@@ -23,8 +23,13 @@ function sectionEls() {
   return [...document.querySelectorAll<HTMLElement>('[data-biome]')]
 }
 
+let cachedSections: SectionMetric[] | null = null
+let cachedAt = 0
 function readSections(): SectionMetric[] {
-  return sectionEls().map((section) => {
+  const now = performance.now()
+  if (cachedSections && now - cachedAt < 500) return cachedSections
+  cachedAt = now
+  cachedSections = sectionEls().map((section) => {
     const spec = biomeSpec(section.dataset.biome ?? 'intro')
     return {
       top: section.offsetTop,
@@ -37,6 +42,7 @@ function readSections(): SectionMetric[] {
       camera: spec.camera,
     }
   })
+  return cachedSections
 }
 
 export function useSnapSections(enabled: boolean) {

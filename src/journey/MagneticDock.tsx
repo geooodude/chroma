@@ -13,7 +13,7 @@ export function MagneticDock({ children, label }: MagneticDockProps) {
     if (!node) return
     const centerActive = () => {
       const active = node.querySelector<HTMLElement>('a.on')
-      if (active) node.scrollTo({ left: active.offsetLeft - node.clientWidth / 2 + active.clientWidth / 2, behavior: 'smooth' })
+      if (active) node.querySelector('.dock-track')?.scrollTo({ left: active.offsetLeft - node.clientWidth / 2 + active.clientWidth / 2, behavior: 'smooth' })
     }
     const observer = new MutationObserver(centerActive)
     observer.observe(node, { subtree: true, attributes: true, attributeFilter: ['class'] })
@@ -88,7 +88,7 @@ export function MagneticDock({ children, label }: MagneticDockProps) {
 
   return (
     <nav className="dock" aria-label={label} ref={root}>
-      {children}
+      <div className="dock-track">{children}</div>
     </nav>
   )
 }
