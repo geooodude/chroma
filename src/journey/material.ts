@@ -10,6 +10,7 @@ export type FieldMaterial = {
   camY: number
   textmode: number
   entered: boolean
+  dragReadyAt: number
 }
 
 export const fieldMaterial: FieldMaterial = {
@@ -24,4 +25,5 @@ export const fieldMaterial: FieldMaterial = {
   camY: 0,
   textmode: 0,
   entered: false,
+  dragReadyAt: 0,
 }

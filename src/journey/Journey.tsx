@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { audio } from '../audio/engine'
 import { biomes, specimens, type BiomeId } from '../data/journey'
@@ -27,6 +27,7 @@ function specimensFor(biome: BiomeId) {
 
 export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps) {
   const seed = useMemo(() => visitSeed(), [])
+  const enterTlRef = useRef<gsap.core.Timeline | null>(null)
   const [biome, setBiome] = useState<BiomeId>('intro')
   const [gateMounted, setGateMounted] = useState(true)
   const [textmode, setTextmode] = useState(false)
@@ -174,6 +175,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
 
   useEffect(() => {
     if (!entered) return
+    fieldMaterial.dragReadyAt = performance.now() + 4500
     // ripple fires the moment geo finishes filling (3.2s), not on click
     window.setTimeout(() => window.dispatchEvent(new Event('geo-ripple')), 3200)
     if (prefersReducedMotion()) return
@@ -206,12 +208,31 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
         4.1,
       )
       tl.fromTo('.dock', { opacity: 0 }, { opacity: 1, duration: 0.7 }, 4.4)
+      enterTlRef.current = tl
     })
 
     const failsafe = window.setTimeout(() => setGateMounted(false), 1500)
     return () => {
       window.clearTimeout(failsafe)
       ctx.revert()
+    }
+  }, [entered])
+
+  // leaving the hero early completes the entrance instantly: dock/hud just exist
+  useEffect(() => {
+    if (entered && biome !== 'intro') enterTlRef.current?.progress(1)
+  }, [entered, biome])
+  // any scroll intent during the entrance ends the staging: nav just exists
+  useEffect(() => {
+    if (!entered) return
+    const finish = () => enterTlRef.current?.progress(1)
+    window.addEventListener('wheel', finish, { passive: true })
+    window.addEventListener('touchmove', finish, { passive: true })
+    window.addEventListener('keydown', finish)
+    return () => {
+      window.removeEventListener('wheel', finish)
+      window.removeEventListener('touchmove', finish)
+      window.removeEventListener('keydown', finish)
     }
   }, [entered])
 

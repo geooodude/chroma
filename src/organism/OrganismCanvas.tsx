@@ -158,7 +158,7 @@ export function OrganismCanvas({ seedLabel }: OrganismCanvasProps) {
       const yNode = document.getElementById('readout-y')
       if (xNode) xNode.textContent = String(Math.round(event.clientX)).padStart(4, '0')
       if (yNode) yNode.textContent = String(Math.round(event.clientY)).padStart(4, '0')
-      if (reduced || !fieldMaterial.entered) return
+      if (reduced || !fieldMaterial.entered || performance.now() < fieldMaterial.dragReadyAt) return
       const { x, y } = fieldFromClient(
         event.clientX,
         event.clientY,
@@ -169,7 +169,7 @@ export function OrganismCanvas({ seedLabel }: OrganismCanvasProps) {
       movePointer(pointer.current, x, y)
     }
     const onDown = (event: PointerEvent) => {
-      if (reduced || !fieldMaterial.entered) return
+      if (reduced || !fieldMaterial.entered || performance.now() < fieldMaterial.dragReadyAt) return
       if ((event.target as HTMLElement | null)?.closest('button, a, input, label')) return
       const { x, y } = fieldFromClient(
         event.clientX,
