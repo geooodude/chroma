@@ -21,7 +21,6 @@ const choreography: Record<string, { selector: string; delay: number; stagger: n
   ],
   about: [
     { selector: 'h2', delay: 0, stagger: 0 },
-    { selector: '.lede', delay: 0.35, stagger: 0 },
   ],
   contact: [
     // geo lands first (scroll-scrubbed), castro fades, then the three rows

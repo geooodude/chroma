@@ -481,9 +481,18 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
 
         <section className="panel about" id="about" data-biome="about">
           <h2>about</h2>
-          <p className="lede">
-            specimen_00, the fractal organism known as geo, is a passionate architect of the future. it is only at the cutting edge that you will find him. geo is a design engineer. front-end by training, interfaces that behave like matter by appetite. seattle raised, new york seasoned. currently freelance and tutoring.
-          </p>
+          <div className="plaque">
+            <p className="plaque-quote">it is only at the cutting edge that you will find him.</p>
+            <p className="lede">
+              specimen_00, the fractal organism known as geo, is a passionate architect of the future. geo is a design engineer. front-end by training, interfaces that behave like matter by appetite.
+            </p>
+            <dl className="plaque-rows">
+              <div><dt>origin</dt><dd>seattle</dd></div>
+              <div><dt>habitat</dt><dd>new york</dd></div>
+              <div><dt>diet</dt><dd>shaders, springs, sound</dd></div>
+              <div><dt>status</dt><dd>freelance + tutoring</dd></div>
+            </dl>
+          </div>
         </section>
 
         <section className="panel" id="credentials" data-biome="credentials">
