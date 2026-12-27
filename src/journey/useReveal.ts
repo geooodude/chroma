@@ -25,6 +25,7 @@ const choreography: Record<string, { selector: string; delay: number; stagger: n
     // geo lands first (scroll-scrubbed), castro fades, then the three rows
     { selector: '.cta-sub', delay: 0.65, stagger: 0 },
     { selector: '.cta-button', delay: 0.18, stagger: 0 },
+    { selector: '.resume-link', delay: 0.18, stagger: 0 },
     { selector: '.socials', delay: 0.18, stagger: 0 },
     { selector: '.cta-button', delay: 0.12, stagger: 0, scale: 1.22 },
   ],
