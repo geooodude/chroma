@@ -32,6 +32,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
   const [biome, setBiome] = useState<BiomeId>('intro')
   const [gateMounted, setGateMounted] = useState(true)
   const [textmode, setTextmode] = useState(false)
+  const [nerdEgg, setNerdEgg] = useState(false)
   useEffect(() => {
     fieldMaterial.entered = entered
   }, [entered])
@@ -440,7 +441,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
 
       <main>
         <section className="panel hero" id="intro" data-biome="intro">
-          <GeoWord active={entered} />
+          <div onDoubleClick={() => setNerdEgg((v) => !v)}><GeoWord active={entered} /></div>
           <p className="hero-role"><span className="hero-role-inner">design engineer</span></p>
         </section>
 
@@ -466,8 +467,8 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           </div>
           <TechStack />
           <div className="logos" aria-label="previously with">
-            <a className="logo logo-amazon" href="#specimen_03" aria-label="amazon">
-              amazon
+            <a className="logo logo-amazon" href="#specimen_03" aria-label="aws">
+              AWS
               <svg viewBox="0 0 60 14" aria-hidden="true"><path d="M3 3 C 20 13, 42 13, 55 4" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" /><path d="M50 1 L57 3 L53 9" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </a>
             <a className="logo logo-microsoft" href="#specimen_04" aria-label="microsoft">
@@ -476,6 +477,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
             </a>
             <a className="logo" href="#specimen_02">worth rises</a>
             <a className="logo" href="#specimen_05">wyzant</a>
+            <span className="logo logo-cif"><span className="cif-mark" aria-hidden="true">cif&gt;</span><span className="cif-text">Coding it Forward</span></span>
           </div>
         </section>
 
@@ -549,7 +551,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           aria-pressed={textmode}
           onClick={() => setTextmode((value) => !value)}
         >
-          {textmode ? (<svg className="nerd-svg" width="32" height="32" viewBox="0 0 48 48" shapeRendering="crispEdges" aria-hidden="true">
+          {textmode ? nerdEgg ? (<svg className="nerd-svg" width="32" height="32" viewBox="0 0 48 48" shapeRendering="crispEdges" aria-hidden="true">
                 <rect x="7" y="7" width="34" height="34" fill="#0a0f0a" stroke="#7dff9a" strokeWidth="2"/>
                 <g fill="none" stroke="#7dff9a" strokeWidth="2.4">
                   <rect x="11" y="18" width="10" height="8"/>
@@ -561,8 +563,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
                 <path d="M16 32h16" stroke="#7dff9a" strokeWidth="2.4"/>
                 <rect x="20" y="32" width="3" height="5" fill="#7dff9a"/>
                 <rect x="25" y="32" width="3" height="5" fill="#7dff9a"/>
-              </svg>) : (
-            <svg className="nerd-svg" width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">
+              </svg>) : (<span className="alch alch-sulfur" aria-hidden="true">🜍</span>) : nerdEgg ? (<svg className="nerd-svg" width="32" height="32" viewBox="0 0 48 48" aria-hidden="true">
                 <defs>
                   <linearGradient id="nerdChrome" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0" stopColor="#ffffff"/>
@@ -585,8 +586,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
                   <rect x="20.6" y="34.2" width="3.2" height="4.6" rx="0.7"/>
                   <rect x="24.2" y="34.2" width="3.2" height="4.6" rx="0.7"/>
                 </g>
-              </svg>
-          )}
+              </svg>) : (<span className="alch" aria-hidden="true">☿</span>)}
         </button>
       )}
         <TickRail />

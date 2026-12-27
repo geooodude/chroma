@@ -29,7 +29,7 @@ export function Cursor() {
       x = e.clientX
       y = e.clientY
       const t = e.target as Element | null
-      hover = Boolean(t?.closest('a, button, [role="button"]'))
+      hover = Boolean(t?.closest('a, button, [role="button"]')) && !t?.closest('.textmode-toggle')
       root.style.opacity = '1'
     }
     const press = () => {
