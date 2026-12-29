@@ -754,3 +754,58 @@ body.textmode-on .textmode-toggle .nerd-svg { width: 26px; height: 26px; }
 .gate-resume:hover { color: #fff; }
 .gate-resume { flex-basis: 100%; text-align: center; border-bottom: none; }
 .gate-resume span { border-bottom: 1px solid rgb(215 219 226 / 0.3); padding-bottom: 2px; }
+
+/* textmode creds: corner ticks green + square like the card */
+body.textmode-on #credentials .specimen::before,
+body.textmode-on #credentials .specimen::after {
+  border-color: rgb(125 255 154 / 0.65);
+  border-radius: 0;
+}
+
+/* gamemode: all corner radii morph at one rate (1.6s in, 3.5s out) */
+.dock a { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, border-radius 1.6s ease !important; }
+body:not(.textmode-on) .dock a { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, border-radius 3.5s ease !important; }
+.textmode-toggle, .mute { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, border-radius 1.6s ease !important; }
+body:not(.textmode-on) .textmode-toggle, body:not(.textmode-on) .mute { transition: background-color 0.35s ease, color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, border-radius 3.5s ease !important; }
+#credentials .specimen { transition: opacity 0.8s ease, transform 0.8s ease, filter 0.8s ease, border-radius 1.6s ease, border-color 1.6s ease, background-color 1.6s ease; }
+body:not(.textmode-on) #credentials .specimen { transition: opacity 0.8s ease, transform 0.8s ease, filter 0.8s ease, border-radius 3.5s ease, border-color 3.5s ease, background-color 3.5s ease; }
+#credentials .specimen::before, #credentials .specimen::after { transition: border-radius 1.6s ease, border-color 1.6s ease; }
+body:not(.textmode-on) #credentials .specimen::before, body:not(.textmode-on) #credentials .specimen::after { transition: border-radius 3.5s ease, border-color 3.5s ease; }
+.about .plaque { transition: opacity 0.9s ease, transform 0.9s ease, border-radius 1.6s ease, border-color 1.6s ease, background-color 1.6s ease; }
+.hero-role-inner, .socials a { transition: border-radius 1.6s ease, border-color 1.6s ease, background-color 1.6s ease; }
+body:not(.textmode-on) .about .plaque { transition: opacity 0.9s ease, transform 0.9s ease, border-radius 3.5s ease, border-color 3.5s ease, background-color 3.5s ease; }
+body:not(.textmode-on) .hero-role-inner, body:not(.textmode-on) .socials a { transition: border-radius 3.5s ease, border-color 3.5s ease, background-color 3.5s ease; }
+
+/* gamemode experiments: brackets fixed-width mono, no hover shift */
+body.textmode-on .index a { transform: none; }
+body.textmode-on .index a::before {
+  font-family: var(--mono, monospace);
+  width: 3ch;
+  white-space: pre;
+  text-align: left;
+}
+body.textmode-on .index a::before { left: -8.8rem; }
+@media (max-width: 900px) { body.textmode-on .index a::before { left: -4.4rem; } }
+body.textmode-on .index a::before { left: -5.8rem; }
+@media (max-width: 900px) { body.textmode-on .index a::before { left: -4.4rem; } }
+
+/* highlights: no end-of-animation shift; line after impacts, before tech */
+#work .stat strong { font-variant-numeric: tabular-nums; }
+#work .stat .count { display: inline-block; text-align: left; }
+#work .stat:nth-child(1) .count, #work .stat:nth-child(2) .count { min-width: 2ch; }
+#work .stat:nth-child(4) .count { min-width: 2ch; }
+#work .stat:nth-child(5) .count { min-width: 4ch; }
+#work .stats::after { transition: opacity 800ms ease; }
+#work.in-view .stats::after { opacity: 1; transition: opacity 800ms ease 2.45s; }
+#work .stats::after { opacity: 0 !important; transition: opacity 800ms ease !important; }
+#work.line-on .stats::after { opacity: 1 !important; }
+#work .stats { border-bottom: 0 !important; }
+#work .stat { flex: 0 0 auto; }
+#work .stat:nth-child(1) .count, #work .stat:nth-child(2) .count, #work .stat:nth-child(4) .count { width: 2ch; min-width: 2ch; }
+#work .stat:nth-child(3) .count { width: 1ch; min-width: 1ch; }
+#work .stat:nth-child(5) .count { width: 4ch; min-width: 4ch; }
+#work .stat .count { text-align: right; }
+#work .stat .count { text-align: left; font-feature-settings: 'tnum' 1; }
+#work .stat .count i { display: inline-block; width: 0.62em; font-style: normal; text-align: center; }
+#work .stat .count { width: auto !important; min-width: 0 !important; }
+.gate-resume { margin-top: 0.9rem; }

@@ -18,6 +18,7 @@ type JourneyProps = {
   entered: boolean
   muted: boolean
   onEnter: (withSound: boolean) => void
+  onExit: () => void
   onToggleMute: () => void
 }
 
@@ -25,9 +26,10 @@ function specimensFor(biome: BiomeId) {
   return specimens.filter((specimen) => specimen.biome === biome)
 }
 
-export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps) {
+export function Journey({ entered, muted, onEnter, onExit, onToggleMute }: JourneyProps) {
   const seed = useMemo(() => visitSeed(), [])
   const enterTlRef = useRef<gsap.core.Timeline | null>(null)
+  const gateScrollAtRef = useRef(0)
   const rippleTimerRef = useRef<number | null>(null)
   const [biome, setBiome] = useState<BiomeId>('intro')
   const [gateMounted, setGateMounted] = useState(true)
@@ -50,6 +52,29 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [entered])
+  // scroll up at the gate enters with sound
+  useEffect(() => {
+    if (entered) return
+    let acc = 0
+    let touchY: number | null = null
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      if (event.deltaY > 0) { acc += event.deltaY; if (acc > 60) { gateScrollAtRef.current = performance.now(); onEnter(true) } }
+    }
+    const onTouchStart = (event: TouchEvent) => { touchY = event.touches[0]?.clientY ?? null }
+    const onTouchMove = (event: TouchEvent) => {
+      const y = event.touches[0]?.clientY
+      if (touchY !== null && y !== undefined && touchY - y > 70) onEnter(true)
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    window.addEventListener('touchstart', onTouchStart, { passive: true })
+    window.addEventListener('touchmove', onTouchMove, { passive: true })
+    return () => {
+      window.removeEventListener('wheel', onWheel)
+      window.removeEventListener('touchstart', onTouchStart)
+      window.removeEventListener('touchmove', onTouchMove)
+    }
+  }, [entered, onEnter])
   // nav sheen: plays on load, then only after long inactivity
   useEffect(() => {
     if (!entered) return
@@ -284,6 +309,26 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
     }
   }, [entered])
 
+  // scroll up at the hero returns to the gate, animated back
+  useEffect(() => {
+    if (!entered || biome !== 'intro') return
+    let acc = 0
+    let leaving = false
+    const onWheel = (event: WheelEvent) => {
+      if (leaving || window.scrollY > 4 || event.deltaY >= 0) return
+      acc += -event.deltaY
+      if (acc < 70) return
+      leaving = true
+      setGateMounted(true)
+      requestAnimationFrame(() => {
+        gsap.fromTo('.gate', { opacity: 0 }, { opacity: 1, duration: 1.2, ease: 'power2.inOut' })
+        gsap.to('.dock, .hud, .mute, .tick-rail, .textmode-toggle, .hero-role', { opacity: 0, duration: 0.8 })
+      })
+      window.setTimeout(onExit, 500)
+    }
+    window.addEventListener('wheel', onWheel, { passive: true })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [entered, biome, onExit])
   // leaving the hero early completes the entrance instantly: dock/hud just exist
   useEffect(() => {
     if (entered && biome !== 'intro') {
@@ -295,6 +340,7 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
   useEffect(() => {
     if (!entered) return
     const finish = () => {
+      if (performance.now() - gateScrollAtRef.current < 6000) return
       enterTlRef.current?.progress(1)
       if (rippleTimerRef.current) window.clearTimeout(rippleTimerRef.current)
     }
@@ -450,23 +496,23 @@ export function Journey({ entered, muted, onEnter, onToggleMute }: JourneyProps)
           <h2>highlights</h2>
           <div className="stats" aria-label="impact">
             <div className="stat">
-              <strong>$<span className="count" data-count="13">0</span><em>M</em>+</strong>
+              <strong>$<span className="count" data-count="13"><i>1</i><i>3</i></span><em>M</em>+</strong>
               <span>a year back to families — worth rises</span>
             </div>
             <div className="stat">
-              <strong><span className="count" data-count="12">0</span><em>×</em></strong>
+              <strong><span className="count" data-count="12"><i>1</i><i>2</i></span><em>×</em></strong>
               <span>faster releases, 3 days to 0.25 — amazon</span>
             </div>
             <div className="stat">
-              <strong><span className="count" data-count="4">0</span> <em>countries</em></strong>
+              <strong><span className="count" data-count="4"><i>4</i></span> <em>countries</em></strong>
               <span>2 continents, sagemaker studio launch — amazon</span>
             </div>
             <div className="stat">
-              <strong><span className="count" data-count="14">0</span> <em>teams</em></strong>
+              <strong><span className="count" data-count="14"><i>1</i><i>4</i></span> <em>teams</em></strong>
               <span>partner teams on my on-call rotation — amazon</span>
             </div>
             <div className="stat">
-              <strong><span className="count" data-count="1000">0</span><em>s</em></strong>
+              <strong><span className="count" data-count="1000"><i>1</i><i>0</i><i>0</i><i>0</i></span><em>s</em></strong>
               <span>hrs of partner wait time eliminated — amazon</span>
             </div>
           </div>

@@ -49,6 +49,7 @@ export default function App() {
         entered={entered}
         muted={muted}
         onEnter={enter}
+        onExit={() => setEntered(false)}
         onToggleMute={toggleMute}
       />
     </div>

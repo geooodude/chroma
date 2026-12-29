@@ -8,8 +8,8 @@ const choreography: Record<string, { selector: string; delay: number; stagger: n
   work: [
     { selector: 'h2', delay: 0, stagger: 0 },
     { selector: '.stat', delay: 0.35, stagger: 0.22 },
-    { selector: '.tech', delay: 0.5, stagger: 0.07 },
-    { selector: '.logos', delay: 0.7, stagger: 0 },
+    { selector: '.tech', delay: 1.45, stagger: 0.07 },
+    { selector: '.logos', delay: 0.55, stagger: 0 },
   ],
   credentials: [
     { selector: 'h2', delay: 0, stagger: 0 },
@@ -42,6 +42,7 @@ export function useReveal(entered: boolean) {
           const tl = timelines.find((item) => item.data === entry.target)
           if (!tl) continue
           entry.target.classList.toggle('in-view', entry.isIntersecting)
+          if (!entry.isIntersecting) entry.target.classList.remove('line-on')
           if (entry.isIntersecting) tl.restart()
           else tl.pause(0)
         }
@@ -59,20 +60,11 @@ export function useReveal(entered: boolean) {
         section.querySelectorAll<HTMLElement>('.count').forEach((el, i) => {
           const target = Number(el.dataset.count ?? 0)
           const state = { value: 0 }
-          tl.to(
-            state,
-            {
-              value: target,
-              duration: 0.7,
-              ease: 'power2.out',
-              onUpdate: () => {
-                el.textContent = String(Math.round(state.value))
-              },
-            },
-            0.9 + i * 0.22,
-          )
+          tl.to(state, { value: target, duration: 0.7, ease: 'power2.out',
+            onUpdate: () => { const v = String(Math.round(state.value)).padStart(String(target).length, '\u00a0'); el.querySelectorAll('i').forEach((d, k) => { d.textContent = v[k] ?? '' }) } }, 0.9 + i * 0.22)
         })
       }
+      if (biome === 'work') tl.call(() => section.classList.add('line-on'), undefined, 2.45)
       for (const step of steps) {
         const targets = section.querySelectorAll(step.selector)
         if (targets.length === 0) continue
@@ -85,7 +77,7 @@ export function useReveal(entered: boolean) {
         tl.fromTo(
           targets,
           { y: 22, opacity: 0 },
-          { y: 0, opacity: 1, duration: 0.55, stagger: step.stagger, immediateRender: true, clearProps: 'transform' },
+          { y: 0, opacity: 1, duration: 0.55, stagger: step.stagger, immediateRender: true, clearProps: 'opacity' },
           cursor,
         )
         cursor += 0.55 + step.stagger * Math.max(0, targets.length - 1)

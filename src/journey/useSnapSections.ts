@@ -65,7 +65,7 @@ export function useSnapSections(enabled: boolean) {
     let wheelAcc = 0
     let wheelTimer = 0
     let lastStepAt = 0
-    let landingLockUntil = 0
+    let landingLockUntil = performance.now() + 1600
     let touchY = 0
     let touchX = 0
     let touchLastY = 0
@@ -218,7 +218,7 @@ export function useSnapSections(enabled: boolean) {
       const now = performance.now()
       const gap = now - lastWheelAt
       lastWheelAt = now
-      if (now < landingLockUntil) return
+      if (now < landingLockUntil) { landingLockUntil = now + 700; wheelAcc = 0; return }
       // inside a tall section the wheel scrolls the section directly.
       // hitting the edge mid-gesture does not step: the gesture has to
       // end (a pause) and a fresh one starts the step, so trackpad
